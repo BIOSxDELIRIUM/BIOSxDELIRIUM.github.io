@@ -109,7 +109,7 @@ p{overflow-wrap:anywhere}.pair p,.trio p,.muted{color:var(--light)}.pair p+p,.bo
 <p class="muted" style="margin-top:17px" data-ru="Препринт лаборатории, версия 2. Внешнего рецензирования не было. Системы ИИ участвовали в поиске, доказательствах, проверке и написании. Близкие результаты и различия разобраны в последнем разделе.">Laboratory preprint, version 2. No external peer review. AI systems contributed to the arguments, software, internal review and writing. The last section discusses closely related work.</p>
 </div></div></section>
 </main>
-<footer><a href="../planes/" id="planes" data-ru="Какие размеры ещё открыты · 71–81">Which sizes remain open? · 71–81</a><a href="../five/" id="five" data-ru="Когда 512 проверок недостаточно">When 512 checks pass</a></footer>
+<footer><a id="studies" href="../research/">All research</a><a href="../planes/" id="planes" data-ru="Какие размеры ещё открыты · 71–81">Which sizes remain open? · 71–81</a><a href="../five/" id="five" data-ru="Когда 512 проверок недостаточно">When 512 checks pass</a></footer>
 <script>'use strict';
 const $=id=>document.getElementById(id),lq=new URLSearchParams(location.search);
 let ru=lq.has('lang')?lq.get('lang')==='ru':navigator.language.startsWith('ru');
@@ -241,6 +241,7 @@ function translate(){
  document.documentElement.lang=ru?'ru':'en';document.title=tr('How long can the gap be?','Как долго ждать следующий цикл?')+' · BIOS × Delirium';
  for(let [el,en,russian] of labels)el.innerHTML=ru?russian:en;
  $('lang').textContent=tr('RU','EN');$('lang').setAttribute('aria-label',tr('На русском','In English'));
+ $('studies').href='../research/?lang='+(ru?'ru':'en');$('studies').textContent=tr('All research','Все исследования');
  for(let k of ['planes','five'])$(k).href='../'+k+'/?lang='+(ru?'ru':'en');
  render()
 }

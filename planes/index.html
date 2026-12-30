@@ -44,6 +44,8 @@ p{overflow-wrap:anywhere}.pair p,.trio p,.muted{color:var(--light)}.pair p+p,.bo
 @media(max-width:980px){.hero{gap:34px}figure{padding:24px}.box{gap:18px}.trio{gap:12px}.trio div{padding:20px}.field input{width:78px}.field{gap:9px}header,footer,main{width:calc(100% - 54px)}}
 @media(max-width:740px){.hero,.pair,.box,.trio{grid-template-columns:1fr}.hero{padding:38px 0 35px;gap:30px}.hero h1{font-size:clamp(40px,11.4vw,64px)}figure{padding:23px}section{padding:36px 0 39px}.pair{gap:25px}nav a{display:none}main,header,footer{width:calc(100% - 34px)}header{height:64px;gap:6px}.lab{font-size:13px;gap:9px}.lab img{width:29px;height:29px}.box{padding:17px}.field input{width:82px}.field select{padding:10px 12px}.links a{font-size:14px;padding:12px}.result{padding:18px}.result .num{font-size:51px}.trio div{padding:18px 20px}.trio .num{font-size:42px;margin-bottom:11px}.trio p{font-size:15px}.label{font-size:11px}code{font-size:13px}.presets button{font-size:12px}#grid{max-width:none}}
 .threshold{margin:21px 0 0;border-top:1px solid #575377;padding-top:15px}.threshold label{display:flex;justify-content:space-between;gap:14px;align-items:center;font-size:14px;color:#eee9ff}.threshold b{font:600 18px var(--mono);color:white}.threshold input{width:100%;height:18px;padding:0;border:0;accent-color:#d8cafa;cursor:pointer;margin:10px 0 6px}.threshold output{display:block;font-size:14px;min-height:3.2em;color:#f8f5ff}#openSizes{font:12px/1.7 var(--mono);color:#ffbf9f;margin-top:6px}.cite{padding:20px 0 0}.cite p{font-size:14px;max-width:740px}.cite a{word-break:break-word}
+#shareExample{margin:20px 0 0}#exampleAddress{display:block;width:100%;margin:11px 0;padding:12px 14px;background:white;color:var(--ink);border:1px solid var(--hair);border-radius:9px;font:13px/1.4 var(--mono);cursor:text}#exampleAddress[hidden],#shareExample[hidden]{display:none}#getAddress:disabled{opacity:.6;cursor:default}#studies{font-weight:600}
+@media(max-width:740px){header{height:auto;min-height:65px;padding:13px 0}header nav{width:100%;display:flex;gap:14px;justify-content:flex-start;flex-wrap:wrap}header nav a{display:block;font-size:13px}header nav button{margin-left:auto}header{flex-wrap:wrap;gap:10px}}
 </style>
 <noscript><style>#lang,.threshold,.field,.presets{display:none}.box{display:block}</style></noscript>
 </head>
@@ -57,7 +59,7 @@ p{overflow-wrap:anywhere}.pair p,.trio p,.muted{color:var(--light)}.pair p+p,.bo
 <div class="links"><a href="orthoplex-81.pdf" data-ru="Статья на английском · PDF">Read the paper · PDF</a><a href="orthoplex-81.zip" download data-ru="Скачать доказательство · ZIP">Download proof · ZIP</a></div></div>
 <figure><div class="label" data-ru="Возможные значения максимума">Range for the maximum</div><div class="num">71–81</div><div id="grid" aria-hidden="true"></div>
 <figcaption><p><i></i><b data-ru="71 достигнуто.">71 attained.</b> <span data-ru="Пример Бентли показывает, что это возможно.">Bentley’s example establishes feasibility.</span></p><p><i></i><b data-ru="Ещё десять мест под вопросом.">Ten sizes left open here.</b> <span data-ru="Наше доказательство оставляет открытыми размеры от 72 до 81.">The proof leaves sizes 72 through 81 open.</span></p><p id="openSizes">72 · 73 · 74 · 75 · 76 · 77 · 78 · 79 · 80 · 81</p></figcaption>
-<div class="threshold"><label for="ask"><span data-ru="Поместится столько подпространств?">Could this many fit?</span><b id="request">82</b></label><input type="range" id="ask" min="65" max="86" value="82" step="1"><output id="answer" for="ask"></output></div></figure>
+<div class="threshold"><label for="ask"><span data-ru="Сколько четырёхмерных подпространств поместится в ℝ¹¹?">Could this many four-planes fit in ℝ¹¹?</span><b id="request">82</b></label><input type="range" id="ask" min="65" max="86" value="82" step="1"><output id="answer" for="ask"></output></div></figure>
 </div>
 
 <section><div class="label" data-ru="01   /   Идея доказательства">01   /   Proof idea</div>
@@ -84,6 +86,7 @@ p{overflow-wrap:anywhere}.pair p,.trio p,.muted{color:var(--light)}.pair p+p,.bo
 <noscript><p>Worked example for real subspaces with m = 11 and n = 4. Enable JavaScript to vary the dimensions.</p><p lang="ru">Здесь показан пример для вещественного пространства, m = 11 и n = 4. Для смены размерностей нужен JavaScript.</p></noscript>
 <div class="result" aria-live="polite" id="result"><small data-ru="ВЕРХНЯЯ ГРАНИЦА">UPPER BOUND</small><div class="num" id="total">81</div>
 <div id="math">D = 65 · K = 5<br>65 + ⌊65 / 4⌋ = 81</div></div></div>
+<div id="shareExample" hidden><button id="getAddress" aria-controls="exampleAddress" aria-expanded="false"></button><input type="text" readonly hidden id="exampleAddress" spellcheck="false"></div>
 <p class="muted" id="scope"></p>
 <details><summary data-ru="Формула и обозначения">Formula and notation</summary>
 <p data-ru="K даёт нижнюю границу числа слагаемых в нулевой сумме с положительными коэффициентами. Она зависит от обеих размерностей. Пусть g — наибольший общий делитель m и n. Тогда K = ⌈m² / (n(m−n) + g²)⌉. В вещественном пространстве D = (m−1)(m+2)/2, в комплексном D = m²−1. Верхняя граница равна D + ⌊D / (K−1)⌋. Число K округляем вверх, число добавочных векторов вниз.">K is a lower bound on the number of terms needed for a zero sum with all coefficients positive. It depends on both dimensions. Let g be the greatest common divisor of m and n. Then K = ⌈m² / (n(m−n) + g²)⌉. For real spaces D = (m−1)(m+2)/2. For complex spaces D = m²−1. The upper bound is D + ⌊D / (K−1)⌋. Round K up and the number of extra vectors down.</p>
@@ -105,7 +108,7 @@ lake env lean Audit.lean</code>
 <div class="cite"><details><summary data-ru="Как сослаться на эту работу">How to cite this note</summary><p>BIOS × Delirium Research Lab (2026). <em>At most 81 four-planes in eleven dimensions at the orthoplex bound.</em> Working preprint, v1, 30 December 2026 (UTC). <a href="https://biosxdelirium.github.io/planes/">https://biosxdelirium.github.io/planes/</a></p></details></div>
 </section>
 </main>
-<footer><a href="../five/" id="five" data-ru="Другая работа · Как пропустить ошибку за 512 проверок">Another study · How 512 checks missed an error</a><span>BIOS × Delirium Research Lab</span></footer>
+<footer><a id="studies" href="../research/">All research</a><a href="../five/" id="five" data-ru="Другая работа · Как пропустить ошибку за 512 проверок">Another study · How 512 checks missed an error</a><span>BIOS × Delirium Research Lab</span></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),language=new URLSearchParams(location.search).get('lang');
@@ -159,6 +162,61 @@ window.addEventListener('pageshow',()=>requestAnimationFrame(()=>{
  }
  sizeQuestion();update()
 }));
+// The public URL carries only the selected numerical example and its language.
+(function(){
+ const loc=()=>new URLSearchParams(location.search),lang=()=>ru?'ru':'en',five=!!document.getElementById('size');
+ const study=five?'five':'planes';
+ const index=document.querySelector('#studies');
+ const section=document.querySelector('#shareExample'),box=document.querySelector('#exampleAddress'),b=document.querySelector('#getAddress');
+ const fromNumeric=(p,k)=>/^\d{1,10}$/.test(p.get(k)||'')?Number(p.get(k)):null;
+ function state(){
+  const q=new URLSearchParams({lang:lang()});
+  if(five){
+   for(const [k,v]of Object.entries({size,seed,group:picked+1,reveal:+shown,filter}))q.set(k,v);
+  }else{
+   let m=$('m').valueAsNumber,n=$('n').valueAsNumber,field=$('field').value;
+   if(calc(m,n,field))for(let [k,v]of Object.entries({m,n,field,ask:$('ask').value}))q.set(k,v)
+  }
+  return q
+ }
+ function write(){
+  index.textContent=ru?'Все исследования':'All research';
+  index.href='../research/?lang='+lang();
+  b.textContent=ru?'Ссылка на этот пример':'Share this example';
+  box.setAttribute('aria-label',ru?'Адрес для копирования':'Address to copy');
+  const params=state().toString();
+  const ok=five||!$('result').hidden;
+  b.disabled=!ok;
+  box.value=ok?'https://biosxdelirium.github.io/'+study+'/?'+params:'';
+  if(!ok){box.hidden=true;b.setAttribute('aria-expanded','false')}
+  try{const url='?'+params+location.hash;if(location.search+location.hash!==url)history.replaceState(null,'',url)}catch{}
+ }
+ function restore(){
+  const p=loc();
+  if(['ru','en'].includes(p.get('lang')))ru=p.get('lang')==='ru';
+  if(five){
+   let m=fromNumeric(p,'size'),s=fromNumeric(p,'seed'),n=fromNumeric(p,'group');
+   if(risks.some(t=>t.tests===m)&&s>=1&&s<=4294967295&&n>=1&&n<=114){
+    size=m;seed=s;drawSample();picked=n-1;shown=p.get('reveal')==='1';
+    filter=['all','other','current','internal'].includes(p.get('filter'))?p.get('filter'):'all'
+   }
+  }else{
+   const m=fromNumeric(p,'m'),n=fromNumeric(p,'n'),f=p.get('field'),q=fromNumeric(p,'ask');
+   if(calc(m,n,f)&&q>=65&&q<=86){$('m').value=m;$('n').value=n;$('field').value=f;$('ask').value=q}
+  }
+  translate();write()
+ }
+ section.hidden=false;
+ b.onclick=()=>{box.hidden=!box.hidden;b.setAttribute('aria-expanded',String(!box.hidden));if(!box.hidden){box.focus();box.select()}};
+ box.onclick=()=>box.select();
+ document.addEventListener('click',e=>{if(e.target.closest('button'))write()});
+ document.addEventListener('change',e=>{if(e.target.matches('input,select'))write()});
+ document.addEventListener('input',e=>{if(e.target.matches('input'))write()});
+ window.addEventListener('popstate',()=>requestAnimationFrame(restore));
+ window.addEventListener('pageshow',()=>requestAnimationFrame(write));
+ restore()
+})();
+
 </script>
 </body>
 </html>
