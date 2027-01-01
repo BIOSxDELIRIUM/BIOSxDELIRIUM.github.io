@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#1e1812"/>
+      <stop offset="58%" stop-color="#0d0a0c"/>
+      <stop offset="100%" stop-color="#070609"/>
+    </radialGradient>
+    <linearGradient id="kaya" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#dfb26c"/>
+      <stop offset="52%" stop-color="#c69148"/>
+      <stop offset="100%" stop-color="#9e6d30"/>
+    </linearGradient>
+    <linearGradient id="kayaBevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8b5d24"/>
+      <stop offset="100%" stop-color="#5d3c16"/>
+    </linearGradient>
+    <radialGradient id="slate" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#4e4c52"/>
+      <stop offset="32%" stop-color="#1f1e22"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </radialGradient>
+    <radialGradient id="shell" cx="34%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="48%" stop-color="#f0e7d6"/>
+      <stop offset="100%" stop-color="#bfb199"/>
+    </radialGradient>
+    <filter id="drop" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.48"/>
+    </filter>
+    <filter id="boardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#000000" flood-opacity="0.68"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="116" fill="url(#bgGlow)"/>
+  <circle cx="256" cy="256" r="224" fill="none" stroke="#f2b35c" stroke-opacity="0.14" stroke-width="2"/>
+
+  <!-- Kaya Goban Slab -->
+  <g filter="url(#boardShadow)">
+    <rect x="92" y="108" width="328" height="314" rx="22" fill="url(#kayaBevel)"/>
+    <rect x="92" y="92" width="328" height="310" rx="22" fill="url(#kaya)"/>
+    <rect x="93" y="93" width="326" height="308" rx="21" fill="none" stroke="#f6d8a2" stroke-opacity="0.32" stroke-width="2"/>
+  </g>
+
+  <!-- Subtle Kaya Wood Grain -->
+  <g stroke="#7a5120" stroke-opacity="0.14" stroke-width="2" fill="none">
+    <path d="M98 142 C180 138, 300 146, 414 140"/>
+    <path d="M98 188 C200 194, 320 183, 414 189"/>
+    <path d="M98 256 C190 250, 315 262, 414 254"/>
+    <path d="M98 320 C210 326, 330 315, 414 322"/>
+    <path d="M98 366 C185 362, 310 370, 414 364"/>
+  </g>
+
+  <!-- Sumi Ink Grid -->
+  <g stroke="#26190d" stroke-opacity="0.72" stroke-width="3.2" stroke-linecap="square">
+    <line x1="146" y1="138" x2="366" y2="138"/>
+    <line x1="146" y1="210" x2="366" y2="210"/>
+    <line x1="146" y1="282" x2="366" y2="282"/>
+    <line x1="146" y1="354" x2="366" y2="354"/>
+    <line x1="146" y1="138" x2="146" y2="354"/>
+    <line x1="219" y1="138" x2="219" y2="354"/>
+    <line x1="293" y1="138" x2="293" y2="354"/>
+    <line x1="366" y1="138" x2="366" y2="354"/>
+  </g>
+
+  <!-- Hoshi point -->
+  <circle cx="293" cy="210" r="6" fill="#26190d" fill-opacity="0.82"/>
+
+  <!-- Subtle Amber Breath Ring around active black stone -->
+  <circle cx="219" cy="210" r="46" fill="none" stroke="#f2b35c" stroke-width="3.5" stroke-opacity="0.88"/>
+  <circle cx="219" cy="210" r="54" fill="none" stroke="#f2b35c" stroke-width="1.5" stroke-opacity="0.34"/>
+
+  <!-- Nachiguro Slate Stone (Black) -->
+  <g filter="url(#drop)">
+    <circle cx="219" cy="210" r="36" fill="url(#slate)"/>
+    <ellipse cx="206" cy="197" rx="11" ry="6.5" transform="rotate(-32 206 197)" fill="#ffffff" fill-opacity="0.16"/>
+  </g>
+
+  <!-- Hamaguri Clam-shell Stone (White) -->
+  <g filter="url(#drop)">
+    <circle cx="293" cy="282" r="36" fill="url(#shell)"/>
+    <path d="M266 270 C282 266, 304 268, 320 274" fill="none" stroke="#d5c9b4" stroke-opacity="0.55" stroke-width="1.8"/>
+    <path d="M262 284 C282 280, 305 282, 324 287" fill="none" stroke="#d5c9b4" stroke-opacity="0.45" stroke-width="1.8"/>
+    <ellipse cx="280" cy="268" rx="10" ry="6" transform="rotate(-30 280 268)" fill="#ffffff" fill-opacity="0.65"/>
+  </g>
+</svg>

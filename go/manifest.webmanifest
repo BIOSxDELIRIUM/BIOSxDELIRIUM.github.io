@@ -1,0 +1,20 @@
+{
+  "name": "Гобан — Го для двоих",
+  "short_name": "Гобан",
+  "description": "Тихое Го на двух телефонах, с Сэнсэем и минутным обучением.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#070609",
+  "background_color": "#070609",
+  "icons": [
+    {
+      "src": "./icons/goban-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

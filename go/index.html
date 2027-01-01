@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070609" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Гобан">
+  <title>Гобан — Го для двоих</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/goban-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/goban-icon.svg">
+  <link rel="stylesheet" href="./styles/goban.css">
+</head>
+<body>
+  <div class="atelier-bg" aria-hidden="true"></div>
+  <div class="safe-fade-top" aria-hidden="true"></div>
+  <div class="safe-fade-bottom" aria-hidden="true"></div>
+
+  <!-- Main full-viewport game shell (zero vertical scroll on 390×844) -->
+  <div class="app-shell is-hero" id="app-shell">
+    <!-- Top bar: menu, black/white stone bowls, live status & rules -->
+    <header class="topbar" id="topbar">
+      <button class="icon-btn" id="btn-menu" type="button" aria-label="Меню">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h11M4 17h16" />
+        </svg>
+      </button>
+
+      <div class="bowls" id="bowls" aria-live="polite">
+        <div class="bowl" id="bowl-black" data-color="1">
+          <span class="mini-stone mini-stone--black" aria-hidden="true"></span>
+          <div class="bowl-meta">
+            <span class="bowl-name" id="name-black">Чёрные</span>
+            <span class="bowl-cap" id="cap-black">0</span>
+          </div>
+        </div>
+
+        <div class="room-dot-wrap" id="room-status-pill" hidden>
+          <span class="room-dot" id="room-dot"></span>
+          <span class="room-pill-label" id="room-pill-label"></span>
+        </div>
+
+        <div class="bowl" id="bowl-white" data-color="2">
+          <div class="bowl-meta bowl-meta--right">
+            <span class="bowl-name" id="name-white">Белые</span>
+            <span class="bowl-cap" id="cap-white">0</span>
+          </div>
+          <span class="mini-stone mini-stone--white" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <button class="icon-btn" id="btn-rules" type="button" aria-label="Правила">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.6 9.3a2.6 2.6 0 0 1 4.9 1c0 1.8-2.5 2.1-2.5 3.6" />
+          <circle cx="12" cy="17.2" r="0.8" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Main stage: edge-to-edge tactile Kaya Goban + fixed contextual slot -->
+    <main class="stage" id="stage">
+      <div class="board-wrap" id="board-wrap">
+        <canvas id="goban-canvas" aria-label="Доска для игры в Го"></canvas>
+        <!-- Couple reaction toast floating gently near upper board edge -->
+        <div class="emote-toast" id="emote-toast" hidden aria-live="polite"></div>
+      </div>
+
+      <!-- Fixed-height companion zone directly beneath board (board NEVER jumps!) -->
+      <section class="stage-slot" id="stage-slot" aria-live="polite">
+        <!-- Default Whisper Strip -->
+        <div class="whisper-bar" id="whisper-bar">
+          <span class="whisper-dot" id="whisper-dot" aria-hidden="true"></span>
+          <p class="whisper-text" id="whisper-text">Твой ход. Поставь камень на пересечение линий.</p>
+          <button class="whisper-action" id="whisper-action" type="button" hidden></button>
+        </div>
+
+        <!-- Pending Move Confirm Bar (when Confirm-Move enabled or 19×19 touch) -->
+        <div class="context-bar context-bar--confirm" id="confirm-bar" hidden>
+          <span class="context-label" id="confirm-label">Поставить камень сюда?</span>
+          <div class="context-actions">
+            <button class="pill-btn pill-btn--ghost" id="btn-cancel-move" type="button">Убрать</button>
+            <button class="pill-btn pill-btn--primary" id="btn-confirm-move" type="button">Поставить</button>
+          </div>
+        </div>
+
+        <!-- Dojo Interactive Step Bar -->
+        <div class="context-bar context-bar--dojo" id="dojo-bar" hidden>
+          <div class="dojo-bar-top">
+            <span class="dojo-badge" id="dojo-badge">Урок 1 из 5</span>
+            <strong class="dojo-title" id="dojo-title">Дыхания камня</strong>
+            <button class="text-link-btn" id="btn-dojo-exit" type="button">Выйти</button>
+          </div>
+          <p class="dojo-body" id="dojo-body"></p>
+          <div class="dojo-bar-actions" id="dojo-bar-actions">
+            <button class="pill-btn pill-btn--ghost" id="btn-dojo-hint" type="button">Подсказка</button>
+            <button class="pill-btn pill-btn--primary" id="btn-dojo-next" type="button" hidden>Дальше</button>
+          </div>
+        </div>
+
+        <!-- Scoring Phase Bar -->
+        <div class="context-bar context-bar--scoring" id="scoring-bar" hidden>
+          <div class="score-inline">
+            <span class="score-chip">
+              <span class="mini-stone mini-stone--xs mini-stone--black"></span>
+              <span id="score-live-black">0</span>
+            </span>
+            <span class="score-sep">·</span>
+            <span class="score-chip">
+              <span class="mini-stone mini-stone--xs mini-stone--white"></span>
+              <span id="score-live-white">6,5</span>
+            </span>
+          </div>
+          <p class="scoring-note" id="scoring-note">Нажми на группы, которые уже не спасти.</p>
+          <div class="context-actions">
+            <button class="pill-btn pill-btn--ghost" id="btn-score-resume" type="button">Вернуться</button>
+            <button class="pill-btn pill-btn--primary" id="btn-score-agree" type="button">Согласиться</button>
+          </div>
+        </div>
+
+        <!-- Replay Scrubber Bar -->
+        <div class="context-bar context-bar--replay" id="replay-bar" hidden>
+          <div class="replay-top">
+            <span id="replay-label">Повтор: ход 0 из 0</span>
+            <button class="text-link-btn" id="btn-replay-exit" type="button">Закрыть повтор</button>
+          </div>
+          <div class="replay-controls">
+            <button class="replay-step-btn" id="btn-replay-prev" type="button" aria-label="Предыдущий ход">‹</button>
+            <input type="range" id="replay-slider" min="0" max="0" value="0" aria-label="Ход партии">
+            <button class="replay-step-btn" id="btn-replay-next" type="button" aria-label="Следующий ход">›</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Thumb-zone bottom dock (5 spacious 48px ergonomic controls) -->
+    <nav class="dock" id="dock" aria-label="Действия">
+      <button class="dock-btn" id="btn-hint" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" />
+          <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1" />
+        </svg>
+        <span>Подсказка</span>
+      </button>
+
+      <button class="dock-btn" id="btn-lenses" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2.5 12s3.8-6.5 9.5-6.5S21.5 12 21.5 12s-3.8 6.5-9.5 6.5S2.5 12 2.5 12Z" />
+          <circle cx="12" cy="12" r="2.8" />
+        </svg>
+        <span>Линзы</span>
+      </button>
+
+      <button class="dock-btn" id="btn-undo" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8.5 7 4 11.5 8.5 16" />
+          <path d="M4.5 11.5H14a5 5 0 0 1 0 10h-2" />
+        </svg>
+        <span>Отмена</span>
+      </button>
+
+      <button class="dock-btn" id="btn-pass" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M8.5 12h7" />
+        </svg>
+        <span>Пас</span>
+      </button>
+
+      <button class="dock-btn" id="btn-more" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+          <circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none" />
+        </svg>
+        <span>Ещё</span>
+      </button>
+    </nav>
+
+    <!-- Frameless Start Lockup: below unblurred Kaya Goban on mobile, right column on desktop -->
+    <div class="start-overlay" id="start-overlay">
+      <div class="start-sheet">
+        <div class="brand-lockup">
+          <h1 class="brand-title">Гобан</h1>
+          <p class="brand-sub">Го для двоих</p>
+        </div>
+
+        <button class="resume-strip" id="btn-resume-saved" type="button" hidden>
+          <span class="resume-dot" aria-hidden="true"></span>
+          <span class="resume-copy">
+            <strong>Продолжить партию</strong>
+            <small id="resume-meta"></small>
+          </span>
+          <span class="resume-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <button class="hero-cta" id="btn-mode-online" type="button">
+          <span>Вдвоём на двух телефонах</span>
+          <small>По QR-коду или по ссылке</small>
+        </button>
+
+        <div class="secondary-list">
+          <button class="menu-row" id="btn-mode-dojo" type="button">
+            <span class="menu-row-text">
+              <strong>Научиться за минуту</strong>
+              <small>Пять коротких ходов прямо на доске</small>
+            </span>
+            <span class="menu-row-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button class="menu-row" id="btn-mode-sensei" type="button">
+            <span class="menu-row-text">
+              <strong>Партия с Сэнсэем</strong>
+              <small>Спокойный соперник и подсказки</small>
+            </span>
+            <span class="menu-row-arrow" aria-hidden="true">›</span>
+          </button>
+
+          <button class="menu-row" id="btn-mode-local" type="button">
+            <span class="menu-row-text">
+              <strong>На одном экране</strong>
+              <small>Один телефон между вами на столе</small>
+            </span>
+            <span class="menu-row-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+
+        <div class="start-footer">
+          <button class="quiet-pill" id="btn-start-theme" type="button">Утро · Кипарис</button>
+          <button class="quiet-pill" id="btn-start-rules" type="button">Правила</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Modal / Drawer Backdrop -->
+  <div class="sheet-backdrop" id="sheet-backdrop" hidden></div>
+
+  <!-- Two-Phone Room & QR Invite Sheet -->
+  <section class="sheet" id="sheet-room" role="dialog" aria-modal="true" aria-labelledby="room-sheet-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="room-sheet-title">Играть вдвоём</h2>
+      <button class="icon-btn icon-btn--sm" data-close-sheet type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
+    <div class="segmented" id="room-tabs" role="tablist">
+      <button class="seg-btn is-active" id="tab-room-create" type="button" role="tab" aria-selected="true">Создать комнату</button>
+      <button class="seg-btn" id="tab-room-join" type="button" role="tab" aria-selected="false">Войти по коду</button>
+    </div>
+
+    <!-- Create setup pane -->
+    <div class="sheet-pane" id="pane-room-create">
+      <div class="field-group">
+        <span class="field-label">Размер доски</span>
+        <div class="choice-row" id="room-size-row">
+          <button class="choice-btn is-selected" data-size="9" type="button">9×9</button>
+          <button class="choice-btn" data-size="13" type="button">13×13</button>
+          <button class="choice-btn" data-size="19" type="button">19×19</button>
+        </div>
+        <small class="field-hint" id="room-size-hint">Быстрая партия для знакомства и тёплого вечера.</small>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Твой цвет</span>
+        <div class="choice-row" id="room-color-row">
+          <button class="choice-btn is-selected" data-color="1" type="button">Чёрные (первый ход)</button>
+          <button class="choice-btn" data-color="2" type="button">Белые (коми)</button>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="btn-create-room" type="button">Создать комнату</button>
+      <p class="sheet-note">Ходы идут через интернет и зашифрованы: посторонний их не прочтёт.</p>
+    </div>
+
+    <!-- Created Room Waiting / QR Pane -->
+    <div class="sheet-pane" id="pane-room-waiting" hidden>
+      <div class="qr-plate" id="qr-plate" aria-label="QR-код комнаты"></div>
+
+      <div class="room-code-block">
+        <span class="field-label">Код комнаты</span>
+        <button class="room-code-btn" id="btn-copy-code" type="button">
+          <span id="room-code-display">KAYA-0000</span>
+          <small>Скопировать</small>
+        </button>
+      </div>
+
+      <div class="waiting-line">
+        <span class="pulse-amber" id="waiting-dot" aria-hidden="true"></span>
+        <span id="waiting-status-text">Ждём партнёра…</span>
+      </div>
+
+      <p class="sheet-note" id="waiting-hint">Наведи камеру второго телефона на код или отправь ссылку.</p>
+
+      <div class="stack-actions">
+        <button class="primary-btn" id="btn-share-room" type="button">Поделиться ссылкой</button>
+        <button class="secondary-btn" id="btn-copy-link" type="button">Скопировать ссылку</button>
+      </div>
+    </div>
+
+    <!-- Join by Code Pane -->
+    <div class="sheet-pane" id="pane-room-join" hidden>
+      <div class="field-group">
+        <label class="field-label" for="input-room-code">Код комнаты</label>
+        <input
+          class="text-input"
+          id="input-room-code"
+          type="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="Например, KAYA-4829-7K3M"
+        >
+        <small class="field-hint field-hint--error" id="join-error" hidden></small>
+      </div>
+      <button class="primary-btn" id="btn-join-room" type="button">Войти</button>
+    </div>
+  </section>
+
+  <!-- Solo AI / Tabletop Setup Sheet -->
+  <section class="sheet" id="sheet-setup" role="dialog" aria-modal="true" aria-labelledby="setup-sheet-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="setup-sheet-title">Партия с Сэнсэем</h2>
+      <button class="icon-btn icon-btn--sm" data-close-sheet type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
+    <div class="sheet-pane">
+      <div class="field-group">
+        <span class="field-label">Размер доски</span>
+        <div class="choice-row" id="setup-size-row">
+          <button class="choice-btn is-selected" data-size="9" type="button">9×9</button>
+          <button class="choice-btn" data-size="13" type="button">13×13</button>
+          <button class="choice-btn" data-size="19" type="button">19×19</button>
+        </div>
+        <small class="field-hint" id="setup-size-hint">Быстрая партия для знакомства и тёплого вечера.</small>
+      </div>
+
+      <div class="field-group" id="setup-level-group">
+        <span class="field-label">Уровень Сэнсэя</span>
+        <div class="choice-row" id="setup-level-row">
+          <button class="choice-btn is-selected" data-level="gentle" type="button">Спокойный</button>
+          <button class="choice-btn" data-level="balanced" type="button">Ровный</button>
+          <button class="choice-btn" data-level="strong" type="button">Внимательный</button>
+        </div>
+        <small class="field-hint" id="setup-level-hint">Играет мягко и иногда упускает мелочи.</small>
+      </div>
+
+      <div class="field-group" id="setup-color-group">
+        <span class="field-label">Твой цвет</span>
+        <div class="choice-row" id="setup-color-row">
+          <button class="choice-btn is-selected" data-color="1" type="button">Чёрные (первый ход)</button>
+          <button class="choice-btn" data-color="2" type="button">Белые (коми)</button>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="btn-start-setup" type="button">Начать партию</button>
+    </div>
+  </section>
+
+  <!-- Lenses & Independent Preferences Drawer -->
+  <section class="sheet" id="sheet-lenses" role="dialog" aria-modal="true" aria-labelledby="lenses-sheet-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="lenses-sheet-title">Линзы и вид</h2>
+      <button class="icon-btn icon-btn--sm" data-close-sheet type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
+    <div class="toggle-list">
+      <button class="toggle-row" data-pref="showLiberties" type="button" role="switch" aria-checked="true">
+        <span>Дыхание камней</span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+      <button class="toggle-row" data-pref="showAtari" type="button" role="switch" aria-checked="true">
+        <span>Предупреждение Атари</span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+      <button class="toggle-row" data-pref="showTerritory" type="button" role="switch" aria-checked="false">
+        <span>Карта территории</span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+      <button class="toggle-row" data-pref="showCoords" type="button" role="switch" aria-checked="false">
+        <span>Координаты</span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+      <button class="toggle-row" data-pref="confirmMove" type="button" role="switch" aria-checked="false">
+        <span>Подтверждение хода</span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+      <button class="toggle-row" data-pref="sound" type="button" role="switch" aria-checked="true">
+        <span>Звук дерева и камня</span>
+        <span class="switch" aria-hidden="true"></span>
+      </button>
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Доска</span>
+      <div class="choice-row">
+        <button class="choice-btn is-selected" id="btn-theme-dark" type="button">Сумерки · Кая</button>
+        <button class="choice-btn" id="btn-theme-light" type="button">Утро · Кипарис</button>
+      </div>
+    </div>
+
+    <p class="sheet-note">Эти настройки видны только на твоём телефоне.</p>
+  </section>
+
+  <!-- More / Couple Reactions / Actions Drawer -->
+  <section class="sheet" id="sheet-more" role="dialog" aria-modal="true" aria-labelledby="more-sheet-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="more-sheet-title">Партия</h2>
+      <button class="icon-btn icon-btn--sm" data-close-sheet type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+
+    <div class="field-group" id="emotes-group" hidden>
+      <span class="field-label">Знаки партнёру</span>
+      <div class="emote-grid" id="emote-grid"></div>
+    </div>
+
+    <div class="menu-list">
+      <button class="menu-row" id="btn-more-share" type="button" hidden>
+        <span class="menu-row-text"><strong>Пригласить / QR-код</strong></span>
+        <span class="menu-row-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="menu-row" id="btn-more-replay" type="button">
+        <span class="menu-row-text"><strong>Пересмотреть партию</strong></span>
+        <span class="menu-row-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="menu-row" id="btn-more-dojo" type="button">
+        <span class="menu-row-text"><strong>Уроки Го</strong></span>
+        <span class="menu-row-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="menu-row" id="btn-more-rules" type="button">
+        <span class="menu-row-text"><strong>Короткие правила</strong></span>
+        <span class="menu-row-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="menu-row" id="btn-more-new" type="button">
+        <span class="menu-row-text"><strong>Новая партия</strong></span>
+        <span class="menu-row-arrow" aria-hidden="true">›</span>
+      </button>
+      <button class="menu-row menu-row--danger" id="btn-more-leave" type="button" hidden>
+        <span class="menu-row-text"><strong>Выйти из комнаты</strong></span>
+        <span class="menu-row-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Quick 4-Card Rules Cheat Sheet -->
+  <section class="sheet sheet--tall" id="sheet-rules" role="dialog" aria-modal="true" aria-labelledby="rules-sheet-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="rules-sheet-title">Короткие правила</h2>
+      <button class="icon-btn icon-btn--sm" data-close-sheet type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+      </button>
+    </div>
+    <div class="rules-list" id="rules-list"></div>
+    <button class="primary-btn" id="btn-rules-dojo" type="button">Научиться за минуту</button>
+  </section>
+
+  <!-- Friendly Undo Request / Pass Confirmation Dialog -->
+  <section class="sheet sheet--compact" id="sheet-dialog" role="alertdialog" aria-modal="true" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h2 class="dialog-title" id="dialog-title"></h2>
+    <p class="dialog-text" id="dialog-text"></p>
+    <div class="dialog-actions">
+      <button class="secondary-btn" id="btn-dialog-cancel" type="button"></button>
+      <button class="primary-btn" id="btn-dialog-confirm" type="button"></button>
+    </div>
+  </section>
+
+  <!-- Victory / Score Breakdown Overlay -->
+  <section class="sheet" id="sheet-victory" role="dialog" aria-modal="true" aria-labelledby="victory-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="victory-head">
+      <h2 class="victory-title" id="victory-title">Победили чёрные</h2>
+      <p class="victory-margin" id="victory-margin"></p>
+    </div>
+
+    <div class="score-table" id="score-table">
+      <div class="score-row score-row--head">
+        <span></span>
+        <span>Камни</span>
+        <span>Территория</span>
+        <span>Коми</span>
+        <span>Итого</span>
+      </div>
+      <div class="score-row" id="row-black">
+        <span class="score-side"><span class="mini-stone mini-stone--xs mini-stone--black"></span>Чёрные</span>
+        <span id="sb-stones">0</span>
+        <span id="sb-terr">0</span>
+        <span>—</span>
+        <strong id="sb-total">0</strong>
+      </div>
+      <div class="score-row" id="row-white">
+        <span class="score-side"><span class="mini-stone mini-stone--xs mini-stone--white"></span>Белые</span>
+        <span id="sw-stones">0</span>
+        <span id="sw-terr">0</span>
+        <span id="sw-komi">6,5</span>
+        <strong id="sw-total">6,5</strong>
+      </div>
+    </div>
+
+    <div class="stack-actions">
+      <button class="primary-btn" id="btn-victory-again" type="button">Сыграть ещё</button>
+      <div class="two-col-actions">
+        <button class="secondary-btn" id="btn-victory-replay" type="button">Пересмотреть партию</button>
+        <button class="secondary-btn" id="btn-victory-menu" type="button">В меню</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dojo Completed Sheet -->
+  <section class="sheet sheet--compact" id="sheet-dojo-done" role="dialog" aria-modal="true" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="victory-head">
+      <h2 class="victory-title">Правила освоены</h2>
+      <p class="victory-margin">Все пять шагов пройдены. Можно сразу сыграть вечернюю партию на 9×9.</p>
+    </div>
+    <div class="stack-actions">
+      <button class="primary-btn" id="btn-dojo-done-play" type="button">Начать партию с Сэнсэем</button>
+      <button class="secondary-btn" id="btn-dojo-done-online" type="button">Вдвоём на двух телефонах</button>
+    </div>
+  </section>
+
+  <script type="module" src="./src/ui/app.js"></script>
+</body>
+</html>
