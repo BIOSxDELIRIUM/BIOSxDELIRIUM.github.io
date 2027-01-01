@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Добавьте свойств. Троек не прибавится.</title>
+<meta name="description" content="Среди двенадцати карт игры SET бывает не больше 14 троек. Дайте каждой карте сто свойств вместо четырёх, и всё равно будет 14. Подвигайте ползунки, посмотрите рекорд для любого числа карт до 81 и узнайте, почему так.">
+<meta name="theme-color" content="#070609">
+<link rel="canonical" href="https://biosxdelirium.github.io/set/ru/">
+<link rel="alternate" hreflang="en" href="https://biosxdelirium.github.io/set/">
+<link rel="alternate" hreflang="ru" href="https://biosxdelirium.github.io/set/ru/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Добавьте свойств. Троек не прибавится.">
+<meta property="og:description" content="Среди двенадцати карт игры SET бывает не больше 14 троек. Дайте каждой карте сто свойств вместо четырёх, и всё равно будет 14. Подвигайте ползунки, посмотрите рекорд для любого числа карт до 81 и узнайте, почему так.">
+<meta property="og:url" content="https://biosxdelirium.github.io/set/ru/">
+<meta property="og:image" content="https://biosxdelirium.github.io/set/ru/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/znachok.png">
+<style>
+:root{color-scheme:dark;--void:#070609;--ivory:#f1ebdf;--bone:#cfc7ba;--quiet:#9d968d;--violet:#8b5cf6;--lilac:#c9b8ff;--hair:rgba(241,235,223,.16);--serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;--sans:-apple-system,system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--void);color:var(--bone);-webkit-text-size-adjust:100%}
+body{font:17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,.num,.say{font-family:var(--serif);font-weight:400;color:var(--ivory)}
+h1{font-size:clamp(35px,4.9vw,76px);line-height:1.02;letter-spacing:-.022em}
+h2{font-size:clamp(30px,3.9vw,56px);line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
+a{color:var(--lilac);text-underline-offset:4px;text-decoration-thickness:1px}
+button{font:500 15px/1 var(--sans);color:var(--ivory);background:none;border:1px solid rgba(241,235,223,.4);border-radius:99px;min-height:44px;padding:0 18px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+button:hover{border-color:var(--lilac)}button.main{background:rgba(139,92,246,.30);border-color:#a98aff}button:disabled{opacity:.35;cursor:default}button[aria-pressed=true]{background:var(--ivory);color:var(--void);border-color:var(--ivory)}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
+.top{position:absolute;z-index:3;left:0;right:0;display:flex;justify-content:space-between;gap:20px;padding:20px max(22px,4vw);font-size:15px}.top a{color:var(--bone);text-decoration:none;white-space:nowrap}.top a:hover{color:var(--ivory)}
+
+.stage{position:relative;min-height:max(100svh,660px);display:grid;grid-template:"h" auto "r" auto "c" auto "b" auto "a" auto "n" auto/minmax(0,min(41vw,650px));padding:88px max(22px,4vw) 36px;align-content:center}
+.stage>*{position:relative}.stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.stage>:not(canvas){z-index:1}.stage>.slot{position:absolute;top:82px;bottom:34px;right:max(22px,4vw);left:calc(max(22px,4vw) + min(41vw,650px) + clamp(24px,4vw,72px));pointer-events:none;z-index:0}
+.stage h1{grid-area:h}.rule{grid-area:r;margin-top:18px;max-width:33em;text-wrap:pretty}
+.count{grid-area:c;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 20px;align-items:center;margin-top:22px;height:136px}
+.num{cursor:pointer;font-size:clamp(64px,8.4vw,132px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums}
+.say{font-size:clamp(17px,1.45vw,21px);line-height:1.32}.say b{font-weight:400;color:var(--lilac);font-variant-numeric:lining-nums tabular-nums}
+#why3{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px;color:var(--quiet)}#why3 b{font-weight:500;color:var(--lilac)}
+.short1{display:none}.note{grid-area:n;margin-top:16px;max-width:44em;font-size:14.5px;line-height:1.5;color:var(--quiet);text-wrap:pretty}#why3 a{color:var(--quiet)}
+.bars{grid-area:b;display:grid;gap:20px;margin-top:22px}
+.bar{--at:0%;--up:.5;position:relative}.bar header{display:flex;align-items:center;justify-content:space-between;font-size:15px;min-height:32px}.bar header span:last-child{display:flex;align-items:center;gap:10px}
+.bar output{font:400 26px/1 var(--serif);color:var(--ivory);min-width:1.7em;text-align:center;font-variant-numeric:lining-nums tabular-nums}.bar header button{min-height:32px;width:32px;padding:0;font-size:19px;color:var(--bone)}
+.bar input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}.keys .bar input:focus+.comb i{outline:2px solid var(--lilac);outline-offset:4px}
+.comb{position:relative;height:54px;padding-bottom:16px;cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.comb svg{position:absolute;left:0;top:0;width:100%;height:38px;overflow:visible;pointer-events:none}.comb path{fill:none;stroke:var(--ivory);stroke-width:1.5px;vector-effect:non-scaling-stroke}
+.comb .cold{opacity:.22}.comb .hot{opacity:.9;clip-path:inset(-4px calc(100% - var(--at)) -4px -4px)}.comb .hot path{stroke:#b79bff}
+.comb i{position:absolute;left:var(--at);top:38px;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:2px solid var(--ivory);background:var(--void);box-shadow:0 0 18px 2px rgba(139,92,246,.75),inset 0 0 8px rgba(139,92,246,.8);transition:transform .18s}.held .comb i{transform:scale(1.25)}
+.hint .comb i{animation:beat 1.5s ease-in-out 3.4s 3}@keyframes beat{50%{transform:scale(1.35);box-shadow:0 0 34px 9px rgba(139,92,246,.95),inset 0 0 8px rgba(139,92,246,.8)}}@media(prefers-reduced-motion:reduce){.hint .comb i{animation:none}}
+.comb i::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;margin-left:-1px;height:calc(38px*var(--up) - 10px);min-height:0;background:var(--ivory);box-shadow:0 0 10px 1px var(--violet)}
+.acts{grid-area:a;display:flex;flex-wrap:wrap;gap:10px;align-content:start;margin-top:14px}
+.why{position:relative;display:grid;grid-template-columns:minmax(0,min(38vw,540px)) minmax(0,1fr);padding:0 max(22px,4vw)}
+.film{grid-area:1/1/2/3;position:sticky;top:0;align-self:start;height:100svh;margin:0 calc(-1*max(22px,4vw))}.film canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.film .slot{position:absolute;left:max(46%,calc(4vw + 560px));right:3vw;top:13%;bottom:13%}
+.steps{grid-area:1/1/2/2;position:relative;z-index:1}.step{min-height:96svh;display:flex;flex-direction:column;justify-content:center;gap:18px}.step h2{margin-bottom:22px}
+h3{font:400 clamp(24px,2.5vw,36px)/1.12 var(--serif);color:var(--ivory);letter-spacing:-.015em}.step .big{font:400 clamp(54px,7.4vw,112px)/.95 var(--serif);letter-spacing:-.04em;color:var(--ivory);font-variant-numeric:lining-nums;white-space:nowrap;margin-bottom:6px}.step p:not(.big){font-size:clamp(17px,1.35vw,20px);max-width:31em;text-wrap:pretty}
+.text{max-width:1180px;margin:0 auto;padding:clamp(70px,11vw,150px) max(22px,4vw);display:grid;gap:34px}.text p{max-width:36em;text-wrap:pretty}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(30px,6vw,90px)}.two h3{margin-bottom:12px}.two p+p{margin-top:12px}.soft{color:var(--quiet);font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:10px 28px}.links a{padding:8px 0}
+details{border-top:1px solid var(--hair);padding-top:8px}summary{cursor:pointer;padding:12px 0;color:var(--lilac)}.all{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:2px 20px;padding:10px 0 4px;font-variant-numeric:lining-nums tabular-nums;list-style:none}.all li{display:flex;justify-content:space-between;border-bottom:1px solid rgba(241,235,223,.07);padding:5px 0;color:var(--quiet);font-size:15px}.all b{font-weight:400;color:var(--ivory)}
+footer{padding:30px max(22px,4vw) calc(54px + env(safe-area-inset-bottom));max-width:1180px;margin:0 auto;border-top:1px solid var(--hair);color:var(--quiet);font-size:14px;display:grid;gap:10px}footer p{max-width:60em}
+@media(min-width:861px){:lang(ru) .stage h1{font-size:clamp(33px,4.3vw,68px)}}
+@media(max-width:350px){.top{font-size:13px;padding:14px 16px}}
+@media(min-width:861px) and (max-height:780px){.stage{padding-top:66px;padding-bottom:22px}.stage h1{font-size:clamp(35px,4.4vw,58px)}.rule{margin-top:10px;font-size:16px}.count{margin-top:8px;height:108px}.bars{margin-top:10px;gap:10px}.acts{margin-top:6px}}
+@media(max-width:860px){body{font-size:16px}.top{padding:14px 20px}
+.stage{display:flex;flex-direction:column;padding:52px 20px 30px;min-height:0}.stage h1{font-size:clamp(33px,9.6vw,54px)}.rule{margin-top:8px;font-size:15px;line-height:1.42}
+.stage>.slot{position:relative;inset:auto;height:clamp(214px,calc(100svh - 450px),440px);margin:12px 0 2px;flex:none}.count{margin-top:0;height:92px;gap:0 14px}.num{font-size:66px}.num[data-len="3"]{font-size:56px}.num[data-len="4"]{font-size:46px}.say{font-size:16px;line-height:1.28}.long1{display:none}.short1{display:inline}:lang(ru) .stage h1{font-size:clamp(28px,8.7vw,54px)}
+.bars{margin-top:6px;gap:4px}.bar header{min-height:30px;font-size:14.5px}.bar output{font-size:22px}.comb{height:43px}.comb svg{height:30px}.comb i{top:30px}.comb i::before{height:calc(30px*var(--up) - 10px)}
+.acts{margin-top:10px}
+.why{display:block;padding:0}.film{height:53svh;z-index:2;margin:0;background:var(--void)}.film::after{content:"";position:absolute;left:0;right:0;top:100%;height:34px;background:linear-gradient(var(--void),transparent)}.film .slot{left:14px;right:14px;top:34px;bottom:8px}
+#why3 a.far{display:none}.note{margin-top:14px;font-size:14px}.step .big{font-size:50px;margin-bottom:0}.steps{padding:0 20px}.step{min-height:62svh;justify-content:flex-start;padding-top:34px;gap:10px}.step h2{margin-bottom:8px}.step:last-child{min-height:47svh}.text{gap:24px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top"><a href="https://biosxdelirium.github.io/">BIOS × Delirium Research Lab</a><a href="../" hreflang="en" lang="en" id="lang">In English</a></header>
+<main>
+<section class="stage" id="stage">
+  <canvas id="c" role="img"></canvas>
+  <h1>Добавьте свойств.<br>Троек не прибавится.</h1>
+  <p class="rule"><span class="long1">В карточной игре SET у карты есть форма, цвет, число фигур и заливка, у каждого свойства три варианта. Три карты составляют тройку, если каждое свойство у всех трёх одинаковое или у всех разное.</span><span class="short1">Тройка — это три карты, где каждое свойство у всех одинаковое или у всех разное.</span></p>
+  <div class="slot" id="slot"></div>
+  <noscript><p>Карты рисует JavaScript. Доказательство и все наборы карт — по ссылкам ниже.</p></noscript>
+  <div class="count" aria-live="polite"><div class="num" id="num">14</div><div><p class="say" id="say">троек, не больше, среди 12 карт из <b>81</b>.</p><p id="why3"></p></div></div>
+  <div class="bars">
+    <div class="bar" id="cards" style="--at:14.198%;--up:.636"><header><label for="r1">Карт на столе</label><span><button data-step="-1" aria-label="На карту меньше">−</button><output>12</output><button data-step="1" aria-label="На карту больше">+</button></span></header><input id="r1" type="range" min="1" max="81" value="12"><div class="comb"><i></i></div></div>
+    <div class="bar" id="props" style="--at:.515%;--up:.636"><header><label for="r2">Свойств у каждой карты</label><span><output>4</output></span></header><input id="r2" type="range" min="4" max="100" value="4"><div class="comb"><i></i></div></div>
+  </div>
+  <div class="acts"><button class="main" id="show" aria-pressed="false">Показать тройки</button><button id="random">Раздать наугад</button><button id="back" hidden></button></div>
+  <p class="note">У каждого свойства три варианта, поэтому с каждым новым колода становится втрое больше. Начиная с пятого, свойства нарисованы метками по краю карт. Любым двум картам до тройки не хватает ровно одной третьей. Столбики на первом ползунке показывают, у какой доли пар рекордного набора эта третья уже на столе: при 3, 9, 27 и 81 карте у всех.</p>
+</section>
+
+<section class="why" id="why">
+  <div class="film"><canvas id="w" aria-hidden="true"></canvas><div class="slot" id="slot2"></div></div>
+  <div class="steps">
+    <div class="step"><h2>Почему не помогает и сотня</h2><h3>Даже четвёртое без дела</h3><p>Посмотрите на эти двенадцать карт ещё раз. Заливка у всех одна. Лучшим двенадцати картам хватает трёх свойств из четырёх. Зачем им сотня?</p></div>
+    <div class="step"><p class="big">9 · 2 · 1</p><h3>Разрежем на слои</h3><p>Разложим карты по форме: девять колец, две арки, одна линия. В тройке формы либо одинаковые, либо все разные. Значит, тройка либо целиком лежит в одном слое, либо берёт по карте из каждого.</p></div>
+    <div class="step"><p class="big">12</p><h3>Внутри слоя</h3><p>Возьмите любые два кольца, и третья карта их тройки найдётся среди этих же девяти. Ни одна пара не пропадает: пар 36, в каждой тройке их три, выходит двенадцать троек. Больше у девяти карт не бывает.</p></div>
+    <div class="step"><p class="big">12 + 2</p><h3>Между слоями</h3><p>Арка и линия не оставляют выбора: к ним подходит ровно одно кольцо. Значит, троек между слоями не больше, чем таких пар. Две арки и одна линия дают две пары, и обе находят своё кольцо на столе: две тройки. Двенадцать и две, всего четырнадцать.</p></div>
+    <div class="step"><p class="big">14 → 12</p><h3>Шаг в сторону не окупается</h3><p>Новое свойство — это ещё один способ разрезать карты на слои. Если одна карта шагнёт в сторону, а остальные останутся вместе, она потеряет все свои тройки: здесь шагнула линия, и обе тройки между слоями погасли. Как бы хитро карты ни расходились, рекорд им не побить. Это мы и доказали, и для пятого свойства, и для сотого.</p></div>
+  </div>
+</section>
+
+<section class="text" id="what">
+  <h2>Что доказано, а что посчитано</h2>
+  <div class="two"><div><h3>Доказано</h3><p>Рекорд зависит только от числа карт, лишь бы свойств хватало, чтобы все карты были разными. Это верно для любого числа карт, сколько бы их ни было. Нейтан Каплан <a href='https://arxiv.org/abs/1406.3558'>предположил это в 2012 году</a>, а в декабре 2026 года Луна, Ганеш и Стивенс <a href='https://arxiv.org/abs/2612.49715'>доказали это для 27 карт и меньше</a>. Полного доказательства раньше нашего мы не нашли.</p><p>Рассуждение занимает три страницы и обходится без перебора на компьютере. Его формальную запись шаг за шагом проверила программа Lean 4.</p></div><div><h3>Посчитано</h3><p>Сами рекорды. До 27 карт включительно их знали и раньше. Для числа карт от 28 до 81 наши программы нашли наборы и проверили, что в обычной колоде лучше них нет; на колоды побогаче эти рекорды переносит теорема. Сам перебор через Lean не проходил.</p><p class="soft">Это исследовательская заметка, сделанная с помощью ИИ. Сторонний математик её ещё не рецензировал.</p></div></div>
+  <p class="links"><a href='https://github.com/BIOSxDELIRIUM/records-and-proofs/blob/main/kaplan-set-conjecture/More-Properties-Never-Give-More-SETs.pdf'>Доказательство, PDF на английском</a><a href='https://github.com/BIOSxDELIRIUM/records-and-proofs/tree/main/kaplan-set-conjecture'>Файл Lean, программы и все наборы карт</a></p>
+  <details><summary>Все рекорды, от 1 до 81 карты</summary><p class="soft">Начиная с 28 карт: нашли и проверили наши программы.</p><ul class="all"><li>1<b>0</b></li><li>2<b>0</b></li><li>3<b>1</b></li><li>4<b>1</b></li><li>5<b>2</b></li><li>6<b>3</b></li><li>7<b>5</b></li><li>8<b>8</b></li><li>9<b>12</b></li><li>10<b>12</b></li><li>11<b>13</b></li><li>12<b>14</b></li><li>13<b>16</b></li><li>14<b>19</b></li><li>15<b>23</b></li><li>16<b>26</b></li><li>17<b>30</b></li><li>18<b>36</b></li><li>19<b>41</b></li><li>20<b>47</b></li><li>21<b>54</b></li><li>22<b>62</b></li><li>23<b>71</b></li><li>24<b>81</b></li><li>25<b>92</b></li><li>26<b>104</b></li><li>27<b>117</b></li><li>28<b>117</b></li><li>29<b>118</b></li><li>30<b>119</b></li><li>31<b>121</b></li><li>32<b>124</b></li><li>33<b>128</b></li><li>34<b>131</b></li><li>35<b>135</b></li><li>36<b>140</b></li><li>37<b>146</b></li><li>38<b>152</b></li><li>39<b>159</b></li><li>40<b>167</b></li><li>41<b>176</b></li><li>42<b>186</b></li><li>43<b>197</b></li><li>44<b>209</b></li><li>45<b>222</b></li><li>46<b>231</b></li><li>47<b>241</b></li><li>48<b>252</b></li><li>49<b>264</b></li><li>50<b>276</b></li><li>51<b>289</b></li><li>52<b>305</b></li><li>53<b>323</b></li><li>54<b>342</b></li><li>55<b>357</b></li><li>56<b>373</b></li><li>57<b>390</b></li><li>58<b>408</b></li><li>59<b>427</b></li><li>60<b>447</b></li><li>61<b>470</b></li><li>62<b>491</b></li><li>63<b>513</b></li><li>64<b>536</b></li><li>65<b>560</b></li><li>66<b>585</b></li><li>67<b>611</b></li><li>68<b>638</b></li><li>69<b>666</b></li><li>70<b>695</b></li><li>71<b>725</b></li><li>72<b>756</b></li><li>73<b>788</b></li><li>74<b>821</b></li><li>75<b>855</b></li><li>76<b>890</b></li><li>77<b>926</b></li><li>78<b>963</b></li><li>79<b>1001</b></li><li>80<b>1040</b></li><li>81<b>1080</b></li></ul></details>
+</section>
+
+<section class="text" style="padding-top:0">
+  <h2>Разложите дома</h2>
+  <p>Возьмите настоящую колоду. Положите девять закрашенных овалов, любые два закрашенных ромба и одну любую закрашенную волну. Это двенадцать карт. Попросите друзей найти все тройки. Их четырнадцать, и ни в каких других двенадцати картах не бывает больше.</p>
+</section>
+</main>
+<footer><p>SET — зарегистрированный товарный знак Cannei, LLC. Страница не связана с издателями игры, карты на ней нарисовали мы.</p><p>1 января 2027 · BIOS × Delirium Research Lab</p></footer>
+<script>
+(() => {
+'use strict';
+/* Ivory cards on black velvet. A card is drawn from its digits. A SET is one closed thread of light:
+   its three cards sit a third of a turn apart, like the three cube roots of one. */
+
+/* ---- cards ---- */
+const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%()*+,-./:;=?@[]', SETS = 'AAFAFHAEFHAEFHIAEFGHIADEFGHIABDEFGHIABCDEFGHIABCDEFGHIWABCDEFGHILWABCDEFGHILPWABCDEFGHILPWXABCDEFGHILPVWXABCDEFGHILNPVWXABCDEFGHILNPUVWXABCDEFGHILNPQUVWXABCDEFGHLMNPQUVWXaABCDEFGHILMPQRUVWXaABCDEFGHILMNPQRUVWXaABCDEFGHIKLMNPQRUVWXaABCDEFGHIKLMNPQRTUVWXaABCDEFGHIKLMNPQRTUVWXYaABCDEFGHIJKLMNPQRTUVWXYaABCDEFGHIJKLMNPQRSTUVWXYaABCDEFGHIJKLMNPQRSTUVWXYZaABCDEFGHIJKLMNOPQRSTUVWXYZaABCDEFGHIJKLMNOPQRSTUVWXYZafABCDEFGHIJKLMNOPQRSTUVWXYZaf9ABCDEFGHIJKLMNOPQRSTUVWXYZaf19ABCDEFGHIJKLMNOPQRSTUVWXYZaf19;ABCDEFGHIJKLMNOPQRSTUVWXYZafk19;ABCDEFGHIJKLMNOPQRSTUVWXYZafk19%;ABCDEFGHIJKLMNOPQRSTUVWXYZafkt19%;ABCDEFGHIJKLMNOPQRSTUVWXYZafkt19$%;ABCDEFGHIJKLMNOPQRSTUVWXYZafhkr19$%;ABCDEFGHIJKLMNOPQRSTUVWXYZafhkr19#$%;ABCDEFGHIJKLMNOPQRSTUVWXYZafhkru19#$%;ABCDEFGHIJKLMNOPQRSTUVWXYZadfhkru19#$%;ABCDEFGHIJKLMNOPQRSTUVWXYZadfhkru189#$%;ABCDEFGHIJKLMNOPQRSTUVWXYZadfhkpruw189#%;ABCDEFGHIJKLMNOPQRSTUVWXYZadfhkpru189!#%;?ABCDEFGHIJKLMNOPQRSTUVWXYZadfhkpru189!#$%;?ABCDEFGHIJKLMNOPQRSTUVWXYZadfhkpruw189!#$%;?ABCDEFGHIJKLMNOPQRSTUVWXYZadfhkpruw189!#$%;=?ABCDEFGHIJKLMNOPQRSTUVWXYZadfhjkpruw189!#$%;=?ABCDEFGHIJKLMNOPQRSTUVWXYZadfhjkpruw1589!#$%;=?ABCDEFGHIJKLMNOPQRSTUVWXYZadfghjkpruw1589!#$%;=?ABCDEFGHIJKLMNOPQRSTUVWXYZadfhjklpruw14589!#$%;=?ABCDEFGHIJKLMNOPQRSTUVWXYZadfhklpruwx014589!#$%;=?ABCDEFGHIJKLMNOPQRSTUVWXYZadfhklpruwxy14589!#$%;=?[ACDEFGHIJKLMOPQRSTUVWXYacdfhiklopruwx014589!#$%*+;=?ACDEFGHIJKLMOPQRSTUVWXYacdfhiklopruwx014589!#$%*+.;=?ACDEFGHIJKLMOPQRSTUVWXYacdfhiklopruwx014589!#$%*+.;=?]ACDEFGHIJKLMNOPQRSTUVWXYacdfhiklopruwx014589!#$%*+.;=?]ACDEFGHIJKLMNOPQRSTUVWXYacdfhiklopruwxz014589!#$%*+.;=?]ACDEFGHIJKLMNOPQRSTUVWXYacdfhikloprsuwxz014589!#$%*+.;=?]ACDEFGHIJKLMNOPQRSTUVWXYacdfhikloprstuwxz014589!#$%*+.;=?]ACDEFGHIJKLMNOPQRSTUVWXYacdfhikloprstuwxz014589!#$%*+./;=?]ACDEFGHIJKLMNOPQRSTUVWXYacdfhiklmoprstuwxz014589!#$%*+./;=?]ABCDEFGIJKLMNOPQRSTUVWXYacdfghklmnoprstwz014789!#$%()*+,./;=]ABCDEFGIJKLMNOPQRSTUVWXYZacdfghklmnoprstwz014789!#$%()*+,./;=]ABCDEFGIJKLMNOPQRTUVWXYZacdefgjklmnoprsuwz014579!#$%()*+,./;=[]ABCDEFGIJKLMNOPQRSTUVWXYZacdefgjklmnoprsuwz014579!#$%()*+,.;=?[]ABCDEFGHIJKLMNOPQRSTUVWXYZacdefgjklmnoprsuwyz14579!#$%()*+,-.;=?]ABCDEFGHIJKLMNOPQRSTUVXYZadefgjklmnoprstuvwyz014579!#$%()*+,-.;=?]ABCDEFGHIJKLMNOPQRSTUVWXYZadefgjklmnoprstuvwyz013457!#$%()*+,-.;=?]ABCDEFGHIJKLMNOPQRSTUVWXYZadefgijklmnoprstuvwyz13457!#$%()*+,-/:;=?]ABCDEFGHIJKLMNOPQRSTUVWXYZacdefgijklmnoprstuwxyz34578!#$%()*+,-/:;=?]ABCDEFGHIJKLMNOPQRSTUVWXYZacdefgijklmnopqrstuwxyz13578!#$%()*+,-/:;=?]ABCDEFGHIJKLMNOPQRSTUVWXYZacdefgijklmnoqrstuwxyz0135789!#$%()*+,-/:;=?]ABCDEFGHIJKLMNOPQRSTUVWXYZacdefghijklmnoqrstuwxyz0135789!$%()*+,-./:;=?]ABCDEFGHIJKLMNOPQRSTUVWXYZacdefgijklmnoqrstuvwxyz0135789!#$%()*+,-./:;=?]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnoqrstuvwxyz0135789!$%()*+,-./:;=?]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdeghijklmnoqrstuvwxyz0135789!#$%()*+,-./:;=?[]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnoqrstuvwxyz0135789!#$%()*+,-./:;=?[]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0135789!#$%()*+,-./:;=?[]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01356789!#$%()*+,-./:;=?[]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012356789!#$%()*+,-./:;=?[]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%()*+,-./:;=?[]ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%()*+,-./:;=?@[]', MAXD = 100;
+const digits = (id) => [id % 3, Math.floor(id / 3) % 3, Math.floor(id / 9) % 3, Math.floor(id / 27)]; // colour, number, shape, filling
+/** The record set of n cards, as in data/maxima.txt up to a symmetry of the deck. */
+const record = (n) => Array.from(SETS.substr(n * (n - 1) / 2, n), (c) => ABC.indexOf(c));
+let seed = 2012;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, r3 = () => Math.floor(rnd() * 3);
+/** Properties 5 to 100 in a record set: each one is a fixed function of the first four. */
+const RULE = Array.from({ length: MAXD - 4 }, () => { let r; do r = [r3(), r3(), r3(), r3(), r3()]; while (!r[1] && !r[2] && !r[3]); return r; });
+const grow = (g) => Uint8Array.from({ length: MAXD }, (_, j) => (j < 4 ? g[j] : RULE[j - 4].reduce((s, c, i) => s + (i ? c * g[i - 1] : c), 0) % 3));
+
+/** All SETs among the cards, checked on every one of their d properties. */
+function triples(L, d) {
+  const at = Array.from({ length: 81 }, () => []), out = [], no = (g) => g[0] + 3 * g[1] + 9 * g[2] + 27 * g[3], t = (x, y) => (6 - x - y) % 3;
+  L.forEach((c, i) => at[no(c.g)].push(i));
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+    const a = L[i].g, b = L[j].g;
+    for (const k of at[no([t(a[0], b[0]), t(a[1], b[1]), t(a[2], b[2]), t(a[3], b[3])])]) if (k > j) {
+      const c = L[k].g; let q = 4; while (q < d && (a[q] + b[q] + c[q]) % 3 === 0) q++;
+      if (q >= d) out.push([i, j, k]);
+    }
+  }
+  return out;
+}
+
+/* ---- where the cards lie ---- */
+const GAP = 0.13, WIDE = 0.30;
+/** A record: bands by filling, blocks by shape, in a block colour runs across and number runs down. */
+function bands(L, W, H, cap) {
+  const n = L.length, B = [];
+  for (let f = 0; f < 3; f++) {
+    const row = [];
+    for (let s = 0; s < 3; s++) {
+      const b = L.filter((c) => c.g[3] === f && c.g[2] === s).sort((x, y) => x.g[1] - y.g[1] || x.g[0] - y.g[0]);
+      if (b.length) { const w = n < 10 || b.length > 6 ? Math.min(3, n) : Math.ceil(b.length / 3); row.push({ b, w, h: n < 10 ? Math.ceil(n / 3) : 3, own: b.length > 6 }); }
+    }
+    if (row.length === 3 && row[1].b.length + row[2].b.length < 4) { const [, p, q] = row; row.splice(1, 2, { b: p.b.concat(q.b), w: 1, h: 3, own: false }); }
+    if (row.length) B.push(row);
+  }
+  const wide = (r) => r.reduce((s, b) => s + b.w + (b.w - 1) * GAP, 0) + (r.length - 1) * WIDE, high = (r) => r[0].h * 1.4 + (r[0].h - 1) * GAP;
+  const U = Math.max(...B.map(wide)), V = B.reduce((s, r) => s + high(r), 0) + (B.length - 1) * WIDE, w = Math.min(W / U, H / V, cap), at = new Map();
+  let y = -V / 2;
+  for (const r of B) {
+    let x = -wide(r) / 2;
+    for (const b of r) {
+      b.b.forEach((c, i) => { const col = b.own ? c.g[0] : i % b.w, line = b.own ? c.g[1] : Math.floor(i / b.w); at.set(c, [(x + col * (1 + GAP) + 0.5) * w, (y + line * (1.4 + GAP) + 0.7) * w]); });
+      x += b.w + (b.w - 1) * GAP + WIDE;
+    }
+    y += high(r) + WIDE;
+  }
+  return { at, w };
+}
+/** A random deal: plain rows, in the order the cards came. */
+function rows(L, W, H, cap) {
+  const n = L.length; let best = null;
+  for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), w = Math.min(W / (c + GAP * (c - 1)), H / (r * 1.4 + GAP * (r - 1)), cap); if (!best || w > best.w + 1e-6) best = { c, r, w }; }
+  const { c, r, w } = best, at = new Map();
+  L.forEach((k, i) => { const line = Math.floor(i / c), m = line === r - 1 ? n - c * (r - 1) : c; at.set(k, [((i % c) - (m - 1) / 2) * (1 + GAP) * w, (line - (r - 1) / 2) * (1.4 + GAP) * w]); });
+  return { at, w };
+}
+
+/** Shrink and shift a layout so that the threads stay on the table too. box: [left, top, right, bottom] around the centre. */
+function fit({ at, w }, sets, box) {
+  let [l, t, r, b] = [1e9, 1e9, -1e9, -1e9]; const put = (x, y, p, q) => { l = Math.min(l, x - p); r = Math.max(r, x + p); t = Math.min(t, y - q); b = Math.max(b, y + q); };
+  for (const [x, y] of at.values()) put(x, y, w / 2, w * 0.7);
+  for (const s of sets) { const [p, q, o] = s.map((c) => at.get(c)), g = [0, 1].map((i) => (p[i] + q[i] + o[i]) / 3), e = [0, 1].map((i) => Math.hypot(p[i] - g[i], (q[i] - o[i]) / Math.sqrt(3))); put(g[0], g[1], e[0], e[1]); }
+  const k = Math.max(0.62, Math.min(1, (box[2] - box[0]) / (r - l), (box[3] - box[1]) / (b - t))), move = (lo, hi, a, z) => (hi - lo) * k > z - a ? (a + z - (lo + hi) * k) / 2 : Math.max(a - lo * k, Math.min(z - hi * k, 0)), x = move(l, r, box[0], box[2]), y = move(t, b, box[1], box[3]);
+  for (const [c, p] of at) at.set(c, [p[0] * k + x, p[1] * k + y]);
+  return { at, w: w * k };
+}
+
+/* ---- shaders ---- */
+const PROJ = `uniform mat3 uR;uniform vec2 uC,uV;uniform float uF,uPx;
+vec4 proj(vec3 p){p=uR*p;float w=(uF-p.z)/uF;return vec4((uC.x*2./uV.x-1.)*w+p.x*2./uV.x,(1.-uC.y*2./uV.y)*w-p.y*2./uV.y,-p.z/4000.*w,w);}`;
+const HEAD = '#version 300 es\nprecision highp float;precision highp int;precision highp sampler2D;\n';
+const V_CARD = `${HEAD}${PROJ}
+layout(location=0) in vec4 a0;layout(location=1) in vec4 a1;layout(location=2) in vec4 a2;uniform float uShadow;
+out vec2 q;out vec3 nn;flat out vec4 P,K;
+void main(){vec2 c=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;q=c*(uShadow>0.?vec2(1.5,1.9):vec2(1.05,1.45));
+vec3 p=vec3(q.x,-q.y,0.)*a0.w;float a=cos(a1.x),b=sin(a1.x),d=cos(a1.y),e=sin(a1.y);
+p=vec3(p.x*d-p.y*e,p.x*e+p.y*d,0.);p=vec3(p.x*a,p.y,-p.x*b);nn=uR*vec3(b,0.,a);
+p+=a0.xyz;if(uShadow>0.)p+=vec3(.05,.12,-.02)*a0.w+vec3(.25,.5,-1.)*max(a0.z,0.);
+float m=a2.w;P=vec4(mod(m,3.),mod(floor(m/3.),3.),mod(floor(m/9.),3.),floor(m/27.));K=vec4(a2.xyz,a1.w);gl_Position=proj(p);}`;
+const F_CARD = `${HEAD}uniform sampler2D uEx,uLit;uniform float uD,uPx,uShadow,uSheen;uniform vec2 uV;
+in vec2 q;in vec3 nn;flat in vec4 P,K;out vec4 o;float u;
+vec3 lin(vec3 c){return c*c*(c*.305306+.682171)+c*.012523;}
+float aa(float d){return clamp(.5-d/u,0.,1.);}
+float box(vec2 p,vec2 b,float r){vec2 d=abs(p)-b+r;return min(max(d.x,d.y),0.)+length(max(d,0.))-r;}
+float h2(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+/* one, two or three rings, arches or lines; solid, striped or hollow */
+float figure(vec2 p){float c=0.;
+ for(int j=0;j<3;j++){float i=float(j);if(i>P.y+.5)break;float r=.655-i*.235,d,a,m;
+  if(P.z<.5){d=abs(length(p)-r)-.08;m=floor(r*37.+.5);a=atan(p.y,p.x)/6.2831853*m;}
+  else if(P.z<1.5){vec2 k=p+vec2(0.,.33);d=max(abs(length(k)-r)-.08,-k.y);m=floor(r*18.5+.5);a=atan(k.y,k.x)/3.1415927*m;}
+  else{vec2 k=p-vec2(0.,(i-P.y*.5)*.31);d=box(k,vec2(.735,.08),0.);a=(k.x+.735)/1.47*9.;}
+  float f=aa(d);if(P.w>1.5)f=max(aa(abs(d+.019)-.019),f*.15);else if(P.w>.5){float s=abs(fract(a)-.5);f*=clamp(.5-(s-.27)*.17/u,0.,1.);}
+  c=max(c,f);}return c;}
+/* properties 5 to 100: ninety-six marks around the edge, clockwise, three lengths */
+float mark(float j,float across,float deep){float r=clamp(uD-4.-j,0.,1.);if(r<=0.)return 0.;float v=texelFetch(uEx,ivec2(int(j),int(K.z)),0).r*2.,w=max(.0115,.42*u);
+ return aa(max(abs(across)-w,max(.075-deep,deep-.075-(.045+.045*v)*r)))*max(.0115/w,.4);}
+float frame(vec2 p){if(uD<=4.)return 0.;vec2 e=vec2(1.,1.4)-abs(p);float c=0.;
+ if(e.y<.24&&abs(p.x)<.8){float i=floor((p.x+.8)/.08);c=mark(p.y>0.?i:67.-i,p.x+.76-i*.08,e.y);}
+ if(e.x<.24&&abs(p.y)<1.204){float i=floor((1.204-p.y)/.086);c=max(c,mark(p.x>0.?20.+i:95.-i,1.161-i*.086-p.y,e.x));}return c;}
+void main(){float sd=box(q,vec2(1.,1.4),.13);
+ if(uShadow>0.){o=vec4(0.,0.,0.,K.w*.62*smoothstep(.42,-.16,box(q,vec2(1.,1.4),.3)));return;}
+ u=max(length(fwidth(q))*.72,1e-4);float al=aa(sd)*K.w;if(al<.004)discard;
+ bool back=nn.z<0.;vec2 p=back?vec2(-q.x,q.y):q;vec3 N=back?-nn:nn;
+ if(P.w>2.5){float l=aa(abs(sd+.025)-.016)*.34*K.w;if(l<.01)discard;o=vec4(.95,.92,.87,l);return;}
+ vec2 sc=gl_FragCoord.xy/uPx/uV;float gr=h2(floor(q*96.))*.5+h2(floor(q*41.+7.))*.5-.5;
+ vec3 pap=lin(vec3(.957,.931,.882))*(1.+gr*.05),ink=P.x<.5?lin(vec3(.105,.075,.16)):P.x<1.5?lin(vec3(.43,.20,.96)):lin(vec3(.90,.22,.13)),c;
+ if(back){float a=atan(p.y,p.x*1.4),l=length(p*vec2(1.,.714)),g=0.;for(int i=0;i<3;i++){float r=l+.055*sin(a*(5.+2.*float(i))+float(i)*2.1);g+=aa((abs(fract(r*11.)-.5)-.07)/11.);}
+  c=mix(lin(vec3(.10,.07,.15)),pap,min(g,1.)*.55*aa(box(p,vec2(.86,1.26),.07))+aa(abs(box(p,vec2(.9,1.3),.09))-.012)*.7);}
+ else{float f=figure(p),t=frame(p);float sh=exp(-pow((p.x*.7+p.y*.45+uSheen+N.x*5.+N.y*3.)*1.5,2.));
+  c=mix(pap,lin(vec3(.16,.12,.2)),t*.82);c=mix(c,ink*(1.+gr*.12)+ink*sh*.55+sh*.018,f);}
+ c*=1.-.30*smoothstep(.05,0.,-sd);c*=.80+.20*dot(N,normalize(vec3(-.25,-.45,1.)));
+ vec3 lit=texture(uLit,sc).rgb;float pool=1.-.20*dot(sc-.5,sc-.5);
+ c=c*K.x*pool+c*lit*1.25*clamp(1.05-K.x,0.,1.)+lit*.10*smoothstep(.07,0.,-sd);
+ c=pow(clamp(c,0.,1.),vec3(1./2.2));o=vec4(c,al);}`;
+const V_RING = `${HEAD}${PROJ}
+layout(location=0) in vec3 a0;layout(location=1) in vec3 a1;layout(location=2) in vec3 a2;layout(location=3) in vec4 a3;layout(location=4) in vec3 a4;
+uniform float uSeg,uW,uDeep,uT,uPow;uniform vec2 uCore;uniform vec3 uN;out float x,thin;out vec3 C;
+void main(){float e=float(gl_VertexID>>1)/uSeg,u=e*6.2831853*a3.z,v=u-a3.x;
+ vec3 p=a0+a1*cos(v)+a2*sin(v)+uN*uDeep*mix(-1.,1.4,a3.w),d=a2*cos(v)-a1*sin(v);
+ vec3 w=-(a1*cos(v)+a2*sin(v));const float g=.02;vec4 A=proj(p),B=proj(p+d*g+w*g*g*.5),Z=proj(p-d*g+w*g*g*.5);
+ vec2 z=A.xy/A.w,s=(B.xy/B.w-z)*uV*.5,t=(z-Z.xy/Z.w)*uV*.5;float ls=max(length(s),1e-4),lt=max(length(t),1e-4),bend=abs(s.x*t.y-s.y*t.x)/(ls*lt);s=normalize(s/ls+t/lt+1e-5);
+ float wd=clamp(ls/max(bend,1e-4)*.8,min(uW,3.),uW);thin=wd/uW;
+ x=(float(gl_VertexID&1)*2.-1.)*wd;A.xy+=vec2(-s.y,s.x)*x*2./uV*A.w;A.z-=a3.w*.0025*A.w;
+ float run=exp(-9.*(1.-cos(u-uT-float(gl_InstanceID)*2.4))),tip=a3.z<1.?exp(-(1.-e)*14.)*2.2:0.;C=a4*a3.y*uPow*(.72+.9*run+tip);gl_Position=A;}`;
+const F_RING = `${HEAD}uniform vec2 uCore;uniform float uWhite;in float x,thin;in vec3 C;out vec4 o;
+void main(){vec2 w=uCore*max(vec2(thin),vec2(min(1.,.75/uCore.x),.0));float k=exp(-x*x/(2.*w.x*w.x)),h=exp(-x*x/(2.*w.y*w.y));o=vec4(C*h*.30+mix(C,vec3(dot(C,vec3(.45))),.55*uWhite)*k,1.);}`;
+const V_ALL = `${HEAD}void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0.,1.);}`;
+const F_BACK = `${HEAD}uniform sampler2D uLit;uniform vec2 uC,uV,uPool;uniform float uPx,uDim;out vec4 o;
+float h(vec2 p){p=fract(p*vec2(443.897,441.423));p+=dot(p,p.yx+19.19);return fract((p.x+p.y)*p.x);}
+void main(){vec2 s=gl_FragCoord.xy/uPx,p=(s-vec2(uC.x,uV.y-uC.y))/uPool;vec3 l=texture(uLit,s/uV).rgb;
+ vec3 c=vec3(7.,6.,9.)/255.+vec3(.062,.050,.088)*exp(-dot(p,p)*1.5)*uDim+l*.16;o=vec4(c+(h(gl_FragCoord.xy)-.5)/190.,1.);}`;
+
+const perp = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const VIOLET = [0.50, 0.27, 1.0], IVORY = [1.0, 0.86, 0.66];
+
+/** One canvas with cards and threads. Draws only while something moves and somebody can see it. */
+class Stage {
+  constructor(canvas, slot) {
+    Object.assign(this, { canvas, slot, cards: [], rings: new Map(), d: 4, D: 4, px: 0, seen: true, want: false, last: 0, yaw: 0, pitch: 0, Yaw: 0, Pitch: 0, lean: [0, 0], Lean: [0, 0], deep: 20, n: [0, 0, 1], t: 0, tier: 0, sum: 0, cnt: 0, busy: 0, far: 1900, dim: 1, Dim: 1 });
+    this.still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.start();
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.gl = null; });
+    canvas.addEventListener('webglcontextrestored', () => { this.start(); this.kick(); });
+    new ResizeObserver(() => { this.measure(); this.place?.(true); this.kick(); }).observe(canvas);
+    new IntersectionObserver((e) => { this.seen = e[e.length - 1].isIntersecting; if (this.seen) this.kick(); }).observe(canvas);
+    document.addEventListener('visibilitychange', () => { this.last = 0; this.kick(); });
+    this.measure();
+  }
+  start() {
+    const gl = this.gl = window.__no3d ? null : this.canvas.getContext('webgl2', { alpha: false, antialias: false, depth: true, powerPreference: 'high-performance' });
+    if (!gl) { this.flat ||= this.canvas.getContext('2d'); return; }
+    const make = (v, f) => {
+      const p = gl.createProgram(), at = {};
+      for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
+      gl.linkProgram(p); for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; i--;) { const k = gl.getActiveUniform(p, i).name; at[k] = gl.getUniformLocation(p, k); } return { p, at };
+    };
+    const P = this.prog = { card: make(V_CARD, F_CARD), ring: make(V_RING, F_RING), back: make(V_ALL, F_BACK) };
+    const pack = (sizes) => { const vao = gl.createVertexArray(), buf = gl.createBuffer(), all = sizes.reduce((a, b) => a + b) * 4; gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf); let o = 0; sizes.forEach((s, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, gl.FLOAT, false, all, o); gl.vertexAttribDivisor(i, 1); o += s * 4; }); return { vao, buf, data: new Float32Array(0) }; };
+    this.pc = pack([4, 4, 4]); this.pr = pack([3, 3, 3, 4, 3]); this.none = gl.createVertexArray();
+    const tex = (f) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, f], [gl.TEXTURE_MAG_FILTER, f], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+    this.tex = tex(gl.NEAREST); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 96, 256, 0, gl.RED, gl.UNSIGNED_BYTE, null);
+    this.cards.forEach((c) => { c.up = false; });
+    this.lit = tex(gl.LINEAR); this.fbo = gl.createFramebuffer(); this.px = 0;
+    gl.enable(gl.BLEND); void P;
+  }
+  measure() {
+    const c = this.canvas.getBoundingClientRect(), s = this.slot.getBoundingClientRect();
+    this.w = c.width; this.h = c.height; this.cx = s.left - c.left + s.width / 2; this.cy = s.top - c.top + s.height / 2; this.sw = s.width; this.sh = s.height;
+  }
+  /** A card that stays keeps its body and glides, a new one rises out of the dark. */
+  deal(list) {
+    const old = new Map(this.cards.filter((c) => !c.gone).map((c) => [c.key, c])), now = [];
+    for (const { key, g } of list) {
+      const c = old.get(key) || { key, g, x: 0, y: 0, z: -420, s: 0, a: 0, f: 0, r: 0, l: 1, k: 0, A: 1, F: 0, R: 0, Z: 0, L: 1, K: 0, fresh: true };
+      old.delete(key); now.push(c);
+    }
+    for (const c of old.values()) { c.gone = true; c.A = 0; c.Z = -420; }
+    const used = new Set(this.cards.concat(now).map((c) => c.row)); let free = 0;
+    for (const c of now) if (c.row === undefined) { while (used.has(free)) free++; c.row = free; used.add(free); }
+    this.cards = now.concat([...old.values()], this.cards.filter((c) => c.gone && !old.has(c.key) && !now.includes(c)).slice(-60)); this.hand = now; return now;
+  }
+  /** Threads that should be there. Each is {a,b,c,v,lift,hue,wait}. */
+  thread(list) {
+    const keep = new Set();
+    for (const r of list) { const k = `${r.a.key}|${r.b.key}|${r.c.key}`; keep.add(k); const o = this.rings.get(k); if (o) { const again = r.again; Object.assign(o, r); if (again) o.p = 0; } else this.rings.set(k, { o: 0, j: r.lift, h: r.hue, p: r.again ? 0 : 1, wait: 0, ...r }); }
+    for (const [k, r] of this.rings) if (!keep.has(k)) { r.v = 0; r.gone = true; } else r.gone = false;
+  }
+  kick() { this.busy = 4; if (!this.want && this.seen && !document.hidden) { this.want = true; requestAnimationFrame((t) => this.tick(t)); } }
+  tick(now) {
+    this.want = false; if (!this.seen || document.hidden) { this.last = 0; return; }
+    const raw = this.last ? now - this.last : 16, dt = Math.min(0.2, raw / 1000), still = this.still; this.last = now; let move = false;
+    const go = (o, k, T, K = 150, C = 22) => { const v = `_${k}`; if (still) { o[k] = T; return; } let a = o[v] || 0, x = o[k]; for (let i = 0, m = Math.ceil(dt * 240), h = dt / m; i < m; i++) { a += ((T - x) * K - a * C) * h; x += a * h; } o[v] = a; o[k] = x; if (Math.abs(T - x) > 0.004 * (1 + Math.abs(T)) || Math.abs(a) > 0.02) move = true; else { o[k] = T; o[v] = 0; } };
+    const ease = (o, k, T, r) => { const e = still ? 1 : 1 - Math.exp(-dt * r); o[k] += (T - o[k]) * e; if (Math.abs(T - o[k]) > 0.002) move = true; else o[k] = T; };
+    for (const c of this.cards) { if (c.wait > 0 && !still) { c.wait -= dt; move = true; continue; } go(c, 'x', c.X); go(c, 'y', c.Y); go(c, 'z', c.Z, 120, 20); go(c, 's', c.S); go(c, 'f', c.F, 90, 17); go(c, 'r', c.R); ease(c, 'a', c.A, 9); ease(c, 'l', c.L, 8); ease(c, 'k', c.K, 10); }
+    this.cards = this.cards.filter((c) => !c.gone || c.a > 0.01);
+    for (const [k, r] of this.rings) { if (r.wait > 0 && !still) { r.wait -= dt; move = true; continue; } ease(r, 'o', r.v, r.gone ? 16 : 7); ease(r, 'j', r.lift, 9); ease(r, 'h', r.hue, 7); if (r.p < 1) { r.p = still ? 1 : Math.min(1, r.p + dt / 0.55); move = true; } if (r.gone && r.o < 0.01) this.rings.delete(k); }
+    go(this, 'D', this.d, 60, 15.5); go(this, 'yaw', this.Yaw, 40, 12.6); go(this, 'pitch', this.Pitch, 40, 12.6); ease(this.lean, 0, this.Lean[0], 7); ease(this.lean, 1, this.Lean[1], 7); ease(this, 'dim', this.Dim, 6); if (this.step?.(dt)) move = true;
+    if (this.glow && !still) { this.t += dt * 2.1; move = true; }
+    if (raw < 200) { this.sum += raw; if (++this.cnt === 40) { const a = this.sum / 40; this.sum = this.cnt = 0; if (a > 21 && this.tier < 3) { this.tier++; } } }
+    this.draw(); if (move) this.busy = 4; if (--this.busy > 0) { this.want = true; requestAnimationFrame((t) => this.tick(t)); } else this.last = 0;
+  }
+  turn() {
+    const a = this.yaw + this.lean[0] * 0.10, b = this.pitch + this.lean[1] * -0.08, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    return [ca, 0, sa, sb * sa, cb, -sb * ca, -cb * sa, sb, cb * ca]; // rows: yaw, then pitch
+  }
+  /** Where a point of the world is on the canvas, in CSS pixels. */
+  spot(p, R = this.turn()) { const x = R[0] * p[0] + R[1] * p[1] + R[2] * p[2], y = R[3] * p[0] + R[4] * p[1] + R[5] * p[2], z = R[6] * p[0] + R[7] * p[1] + R[8] * p[2], w = this.far / (this.far - z); return [this.cx + x * w, this.cy + y * w, z]; }
+  corner(c, i, j, m = 1) { const x = i * c.s * m, cf = Math.cos(c.f), sf = Math.sin(c.f); return [c.x + x * cf, c.y + j * 1.4 * c.s * m, c.z - x * sf]; }
+  hit(x, y) {
+    const R = this.turn(); let best = null, top = -1e9;
+    for (const c of this.hand || []) {
+      const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => this.spot(this.corner(c, i, j, 1.06), R)); let s = 0;
+      for (let i = 0; i < 4; i++) { const a = q[i], b = q[(i + 1) % 4]; s += Math.sign((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])); }
+      const z = this.spot([c.x, c.y, c.z], R)[2]; if (Math.abs(s) === 4 && z > top) { top = z; best = c; }
+    }
+    return best;
+  }
+  /** Centre, two half-axes and phase of the thread through three cards. */
+  ring(r) {
+    const { a, b, c } = r, G = [(a.x + b.x + c.x) / 3, (a.y + b.y + c.y) / 3, (a.z + b.z + c.z) / 3], q = Math.sqrt(3);
+    const E = [a.x - G[0], a.y - G[1], a.z - G[2]], F = [(b.x - c.x) / q, (b.y - c.y) / q, (b.z - c.z) / q], dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const f = Math.atan2(2 * dot(E, F), dot(E, E) - dot(F, F)) / 2, cs = Math.cos(f), sn = Math.sin(f), A = E.map((e, i) => e * cs + F[i] * sn), B = F.map((e, i) => e * cs - E[i] * sn), lb = Math.hypot(...B), least = Math.max(a.s, b.s, c.s) * 0.42;
+    if (lb < least) { const n = perp(r.n || this.n, A), l = Math.hypot(...n) || 1; for (let i = 0; i < 3; i++) B[i] = n[i] / l * least; }
+    return [G, A, B, f];
+  }
+  draw() {
+    const { gl, canvas, w, h } = this; if (!w || !h) return;
+    const px = Math.min([2, 1.6, 1.25, 1][this.tier], devicePixelRatio || 1), W = Math.round(w * px), H = Math.round(h * px);
+    if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; this.px = 0; }
+    if (!gl) return this.flat && flat(this, px);
+    const R = this.turn(), M = [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]], lw = Math.max(1, Math.round(w / 5)), lh = Math.max(1, Math.round(h / 5));
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.lit);
+    if (this.px !== px) { this.px = px; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, lw, lh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.lit, 0); }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex);
+    for (const c of this.cards) if (!c.up && c.row !== undefined) { c.up = true; gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, c.row, 96, 1, gl.RED, gl.UNSIGNED_BYTE, c.g.slice(4).map((v) => v * 127.5)); }
+    const fill = (p, rows, size) => { const need = rows.length * size; if (p.data.length < need) p.data = new Float32Array(need * 2); rows.forEach((r, i) => p.data.set(r, i * size)); gl.bindVertexArray(p.vao); gl.bindBuffer(gl.ARRAY_BUFFER, p.buf); gl.bufferData(gl.ARRAY_BUFFER, p.data.subarray(0, need), gl.DYNAMIC_DRAW); return rows.length; };
+    const use = (p) => { gl.useProgram(p.p); const u = p.at; if (u.uR) gl.uniformMatrix3fv(u.uR, false, M); if (u.uC) gl.uniform2f(u.uC, this.cx, this.cy); gl.uniform2f(u.uV, w, h); if (u.uF) gl.uniform1f(u.uF, this.far); if (u.uPx) gl.uniform1f(u.uPx, px); if (u.uEx) gl.uniform1i(u.uEx, 0); if (u.uLit) gl.uniform1i(u.uLit, 1); return u; };
+    const live = [...this.rings.values()].filter((r) => r.o > 0.004 && r.p > 0), fine = Math.max(0.36, Math.min(1, (this.hand?.[0]?.S || 50) / 52)), many = [fine * Math.min(1, 9 / (live.length + 20) ** 0.62), fine * Math.min(1, 1.5 / (1 + live.length / 17))]; // the more threads, the finer each one
+    const nr = fill(this.pr, live.map((r) => { const [G, A, B, f] = this.ring(r), c = VIOLET.map((v, i) => v + (IVORY[i] - v) * r.h); return [...G, ...A, ...B, f, r.o * (many[0] + (many[1] - many[0]) * r.j) * Math.min(r.a.a, r.b.a, r.c.a), r.p, r.j, ...c]; }), 16), seg = live.length > 300 ? 40 : 84;
+    const rings = (wide, c0, c1, power, white) => { const u = use(this.prog.ring); gl.uniform1f(u.uPow, power); gl.uniform1f(u.uWhite, white); gl.uniform1f(u.uSeg, seg); gl.uniform1f(u.uW, wide * fine); gl.uniform1f(u.uDeep, this.deep); gl.uniform1f(u.uT, this.t); gl.uniform3f(u.uN, ...this.n); gl.uniform2f(u.uCore, c0 * (c0 > 2 ? fine : 1), c1 * fine); gl.bindVertexArray(this.pr.vao); if (nr) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (seg + 1) * 2, nr); };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo); gl.viewport(0, 0, lw, lh); gl.disable(gl.DEPTH_TEST); gl.depthMask(true); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE); rings(84, 10, 34, 0.42, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
+    { const u = use(this.prog.back); gl.uniform2f(u.uPool, Math.max(this.sw, 320) * 0.62, Math.max(this.sh, 320) * 0.62); gl.uniform1f(u.uDim, this.dim); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+    const cs = this.cards.filter((c) => c.a > 0.004 && c.s > 0.2).map((c) => [this.spot([c.x, c.y, c.z], R)[2], c]).sort((a, b) => a[0] - b[0]);
+    const nc = fill(this.pc, cs.map(([, c]) => [c.x, c.y, c.z, c.s, c.f, c.r, 0, c.a, c.l, c.k, c.row, c.g[0] + 3 * c.g[1] + 9 * c.g[2] + 27 * c.g[3]]), 12);
+    if (nc) { const u = use(this.prog.card); gl.uniform1f(u.uD, this.D); gl.uniform1f(u.uSheen, this.lean[0] * 1.6 + this.lean[1]); gl.uniform1f(u.uShadow, 1); if (Math.abs(this.yaw) < 0.2) gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nc); gl.enable(gl.DEPTH_TEST); gl.uniform1f(u.uShadow, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nc); }
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE); rings(16, 0.85, 4.2, 1, 1); gl.depthMask(true);
+  }
+}
+
+/** The same table drawn without a graphics card. */
+function flat(S, px) {
+  const g = S.flat, R = S.turn(), INK = ['27,19,41', '110,51,245', '230,56,33'], T = Math.PI * 2, live = [...S.rings.values()].filter((r) => r.o > 0.01 && r.p > 0), dim = Math.min(1, 7 / Math.sqrt(live.length + 20));
+  g.setTransform(px, 0, 0, px, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#070609'; g.fillRect(0, 0, S.w, S.h);
+  const threads = (over) => {
+    g.setTransform(px, 0, 0, px, 0, 0); g.globalCompositeOperation = 'lighter'; g.setLineDash([]);
+    for (const r of live) if (r.j > 0.5 === over) {
+      const [G, A, B, f] = S.ring(r); g.beginPath();
+      for (let i = 0; i <= 48; i++) { const u = i / 48 * T * r.p - f, p = S.spot([0, 1, 2].map((k) => G[k] + A[k] * Math.cos(u) + B[k] * Math.sin(u)), R); g.lineTo(p[0], p[1]); }
+      g.strokeStyle = r.h > 0.5 ? '#f1dcb8' : '#a07bff'; for (const [w, a] of [[7, 0.10], [1.5, 0.75]]) { g.lineWidth = w; g.globalAlpha = a * dim * Math.min(1, r.o); g.stroke(); }
+    }
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  };
+  threads(false);
+  for (const c of S.cards.filter((k) => k.a > 0.01 && k.s > 0.2 && k.g[3] < 3).sort((a, b) => a.z - b.z)) {
+    const o = S.spot([c.x, c.y, c.z], R), e = S.spot(S.corner(c, 1, 0), R), v = S.spot(S.corner(c, 0, 1 / 1.4), R), l = Math.min(1, 0.12 + c.l * 0.88), paper = [241, 235, 223].map((k) => Math.round(k * l)).join();
+    g.setTransform(px * (e[0] - o[0]), px * (e[1] - o[1]), px * (v[0] - o[0]), px * (v[1] - o[1]), px * o[0], px * o[1]); g.globalAlpha = c.a; g.setLineDash([]); g.lineCap = 'butt';
+    g.beginPath(); g.roundRect(-1, -1.4, 2, 2.8, 0.13); g.fillStyle = `rgb(${paper})`; g.fill(); if (Math.cos(c.f) < 0) continue;
+    const ink = `rgb(${INK[c.g[0]].split(',').map((k) => Math.round(k * l)).join()})`;
+    for (let i = 0; i <= c.g[1]; i++) for (const [w, s] of c.g[3] === 2 ? [[0.16, ink], [0.085, `rgb(${paper})`]] : [[0.16, ink]]) {
+      const r = 0.655 - i * 0.235, y = (c.g[1] / 2 - i) * 0.31, cut = w < 0.1 ? 0.04 : 0; g.beginPath();
+      if (c.g[2] === 0) g.arc(0, 0, r, 0, T); else if (c.g[2] === 1) g.arc(0, 0.33 - cut, r, Math.PI, T); else { g.moveTo(-0.735 + cut, y); g.lineTo(0.735 - cut, y); }
+      g.setLineDash(c.g[3] === 1 ? [0.09, 0.08] : []); g.lineWidth = w; g.strokeStyle = s; g.stroke();
+    }
+    g.beginPath();
+    for (let j = 0; j < Math.min(96, S.D - 4); j++) {
+      const t = 0.045 + 0.045 * c.g[4 + j], a = 0.075, b = a + t, side = j < 20 ? 0 : j < 48 ? 1 : j < 68 ? 2 : 3, k = j - [0, 20, 48, 68][side];
+      const [x0, y0, x1, y1] = side === 0 ? [-0.76 + k * 0.08, -1.4 + a, -0.76 + k * 0.08, -1.4 + b] : side === 1 ? [1 - a, -1.161 + k * 0.086, 1 - b, -1.161 + k * 0.086] : side === 2 ? [0.76 - k * 0.08, 1.4 - a, 0.76 - k * 0.08, 1.4 - b] : [-1 + a, 1.161 - k * 0.086, -1 + b, 1.161 - k * 0.086];
+      g.moveTo(x0, y0); g.lineTo(x1, y1);
+    }
+    g.setLineDash([]); g.lineWidth = 0.024; g.strokeStyle = `rgba(40,31,52,.8)`; g.stroke();
+  }
+  threads(true);
+}
+
+const words = {
+  say(n, f, d, deal, best) {
+    const t = (k, a, b, c) => (k % 10 === 1 && k % 100 !== 11 ? a : k % 10 > 1 && k % 10 < 5 && (k % 100 < 10 || k % 100 > 20) ? b : c), s = t(f, 'тройка', 'тройки', 'троек'), c = `${n} ${t(n, 'карты', 'карт', 'карт')}`;
+    if (deal) return `${s} в этой раздаче. Рекорд для ${c}: ${best}.`;
+    if (n < 3) return 'троек. Для тройки нужны три карты.';
+    return `${s}, не больше, среди ${c} из <b>${words.big((3n ** BigInt(d)).toString())}</b>.`;
+  },
+  one: (k) => `${k % 10 === 1 && k % 100 !== 11 ? 'тройка' : k % 10 > 1 && k % 10 < 5 && (k % 100 < 10 || k % 100 > 20) ? 'тройки' : 'троек'} с этой картой. Теперь нажмите вторую.`,
+  two: 'тройка. К любым двум картам подходит ровно одна третья, и вот она.',
+  none: 'троек. К любым двум картам подходит ровно одна третья. Этой на столе нет.',
+  props: ['цвет', 'число', 'форма', 'заливка'], order: [2, 0, 1, 3], same: 'одинаково', differ: 'по-разному',
+  counted: 'Посчитано нашими программами', show: 'Показать тройки', hide: 'Убрать', deal: 'Раздать наугад', again: 'Раздать ещё', back: 'Вернуть рекорд',
+  big: (s) => s.replace(/\B(?=(\d{3})+$)/g, ' '),
+  alt: (n, f, d) => `Карты: ${n}, свойств у каждой: ${d}. Троек среди них: ${f}.`,
+};
+
+/* ---- the table you play with ---- */
+const $ = (q, e = document) => e.querySelector(q), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const DECK = Array.from({ length: 81 }, (_, id) => ({ key: id, g: grow(digits(id)) }));
+const best = ((m) => (n) => (m[n] ??= triples(record(n).map((i) => DECK[i]), 4).length))([]);
+
+(() => {
+  const S = new Stage($('#c'), $('#slot')), st = { n: 12, d: 4, deal: null, show: false, pick: [], found: [], born: 0 };
+  const num = $('#num'), say = $('#say'), bShow = $('#show'), bDeal = $('#random'), bBack = $('#back');
+  let count = 0, hover = null, rest = 0;
+
+  const cap = () => Math.min(S.sh * 0.44, S.sw * 0.46, 250);
+  S.place = (snap) => {
+    if (!S.hand) return;
+    const edge = S.w > 860 ? [-S.sw / 2 - 20, 56 - S.cy, S.w - S.cx - 14, S.h - S.cy - 10] : [10 - S.cx, -S.sh / 2 - 8, S.w - S.cx - 10, S.sh / 2 + 10];
+    const { at, w } = fit((st.deal ? rows : bands)(S.hand, S.sw, S.sh, cap()), st.found.map((t) => t.map((i) => S.hand[i])), edge);
+    for (const c of S.hand) {
+      [c.X, c.Y] = at.get(c); c.S = w / 2; c.Z = st.pick.includes(c) ? w * 0.16 : c === hover ? w * 0.08 : 0;
+      if (c.fresh) { c.fresh = false; c.x = c.X; c.y = c.Y; c.s = c.S * 0.8; if (st.deal) c.f = Math.PI; } else if (snap) { c.x = c.X; c.y = c.Y; c.s = c.S; }
+    }
+    S.deep = clamp(w * 0.16, 5, 24);
+  };
+  /** What the lights do now: lie under the cards, come out all together, or only those of the chosen cards. */
+  function light(again) {
+    const H = S.hand, [p, q] = st.pick, f = st.found.map((t) => t.map((i) => H[i])), on = (t) => (!p || t.includes(p)) && (!q || t.includes(q));
+    const out = st.show || p, lit = new Set(), each = clamp((Math.min(2.7, 0.3 + 0.17 * f.length) - 0.3) / Math.max(1, f.length), 0, 0.2);
+    S.thread(f.map((t, i) => { const y = on(t); if (p && y) t.forEach((c) => lit.add(c)); return { a: t[0], b: t[1], c: t[2], v: out ? (y ? (p ? 1.35 : 1) : 0) : 0.62, lift: out && y ? 1 : 0, hue: 0, again, wait: again ? i * each : 0 }; }));
+    for (const c of H) { c.L = !out ? 1 : p ? (c === p || c === q ? 1 : lit.has(c) ? 0.55 : 0.045) : 0.075; c.K = c === p || c === q ? 1 : 0; }
+    S.Dim = out ? 0.35 : 1; S.glow = !!out; clearTimeout(rest); if (out) rest = setTimeout(() => { S.glow = false; }, 25000);
+    count = again ? 0 : st.found.length; S.step = again ? () => { let k = 0; for (const r of S.rings.values()) if (!r.gone && r.p > 0) k++; if (k !== count) { count = k; num.textContent = k; } if (k >= st.found.length) S.step = null; return true; } : null;
+    num.textContent = count; num.dataset.len = String(st.found.length).length; S.kick();
+  }
+  function text() {
+    const { n, d, found: f, deal, pick: [p, q] } = st; let t = words.say(n, f.length, d, !!deal, best(n)), three = null;
+    if (p && !q) { const k = f.filter((x) => x.some((i) => S.hand[i] === p)).length; t = words.one(k, f.length); num.textContent = k; }
+    if (q) { three = f.map((x) => x.map((i) => S.hand[i])).find((x) => x.includes(p) && x.includes(q)); t = three ? words.two : words.none; num.textContent = three ? 1 : 0; }
+    say.innerHTML = t; $('#why3').innerHTML = three ? words.order.map((i) => `<span>${words.props[i]} <b>${three[0].g[i] === three[1].g[i] ? words.same : words.differ}</b></span>`).join('') : n > 27 && !deal && !p ? `<a href="#what" class="${d > 40 ? 'far' : ''}">${words.counted}</a>` : '';
+    S.canvas.setAttribute('aria-label', words.alt(n, f.length, d));
+    bShow.textContent = st.show ? words.hide : words.show; bShow.setAttribute('aria-pressed', st.show); bShow.disabled = !f.length; bDeal.textContent = deal ? words.again : words.deal; bBack.textContent = words.back; bBack.hidden = !deal;
+    document.documentElement.dataset.state = `${n},${d},${f.length},${deal ? 1 : 0}`;
+  }
+  function set(k, v, again) {
+    if (k) st[k] = v; if (k === 'n' || k === 'deal') st.pick = [];
+    S.deal(st.deal ? st.deal.slice(0, st.n) : record(st.n).map((i) => DECK[i])); S.d = st.d; st.found = triples(S.hand, st.d); S.place(); $('#props').classList.toggle('hint', !k); light(again); text();
+  }
+
+  /* two combs of light: for each number of cards, how close the record comes to the most there could ever be; and for each number of properties, the same record */
+  const share = (n) => (n < 3 ? 0.04 : best(n) / (n * (n - 1) / 6));
+  function comb(el, lo, hi, tall, on) {
+    const N = hi - lo + 1, input = $('input', el), box = $('.comb', el), out = $('output', el), bars = [0, 1].map((i) => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', `0 0 ${N} 100`); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('class', i ? 'hot' : 'cold'); s.innerHTML = '<path/>'; box.prepend(s); return s; });
+    const draw = (v) => { const d = Array.from({ length: N }, (_, i) => `M${i + 0.5} 100V${(100 - 100 * tall(i + lo)).toFixed(1)}`).join(''); bars.forEach((s) => s.firstChild.setAttribute('d', d)); el.style.setProperty('--at', `${((v - lo + 0.5) / N * 100).toFixed(3)}%`); el.style.setProperty('--up', tall(v).toFixed(3)); out.textContent = v; input.value = v; };
+    const move = (x) => { const r = box.getBoundingClientRect(), v = clamp(lo + Math.floor((x - r.left) / r.width * N), lo, hi); if (v !== +input.value) on(v); };
+    let first = null; // a finger may be about to scroll the page: wait until it moves sideways or lifts
+    box.addEventListener('pointerdown', (e) => { if (e.button) return; box.setPointerCapture(e.pointerId); el.classList.add('held'); input.focus({ preventScroll: true }); if (e.pointerType === 'touch') first = e.clientX; else move(e.clientX); });
+    box.addEventListener('pointermove', (e) => { if (!el.classList.contains('held') || (first !== null && Math.abs(e.clientX - first) < 4)) return; first = null; move(e.clientX); });
+    box.addEventListener('pointerup', (e) => { if (first !== null) move(e.clientX); first = null; el.classList.remove('held'); }); box.addEventListener('pointercancel', () => { first = null; el.classList.remove('held'); });
+    input.addEventListener('input', () => on(+input.value));
+    return draw;
+  }
+  const d1 = comb($('#cards'), 1, 81, share, (v) => { set('n', v); d1(v); d2(st.d); }), d2 = comb($('#props'), 4, 100, () => share(st.n), (v) => { set('d', v); d2(v); });
+  for (const b of document.querySelectorAll('[data-step]')) b.addEventListener('click', () => { const v = clamp(st.n + +b.dataset.step, 1, 81); set('n', v); d1(v); d2(st.d); });
+
+  bShow.addEventListener('click', () => { st.show = !st.show; st.pick = []; S.place(); light(st.show); text(); });
+  bDeal.addEventListener('click', () => {
+    const p = Array.from({ length: 81 }, (_, i) => i); for (let i = 80; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    st.born++; set('deal', p.map((id, i) => ({ key: `${st.born}.${i}`, g: Uint8Array.from({ length: MAXD }, (_, j) => (j < 4 ? digits(id)[j] : Math.floor(Math.random() * 3))) })), st.show);
+  });
+  bBack.addEventListener('click', () => set('deal', null, st.show)); num.addEventListener('click', () => bShow.click());
+
+  const where = (e) => { const r = S.canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  S.canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return; const [x, y] = where(e), c = S.hit(x, y); S.Lean = [clamp((x - S.cx) / S.sw, -1, 1), clamp((y - S.cy) / S.sh, -1, 1)];
+    if (c !== hover) { hover = c; S.place(); S.canvas.style.cursor = c ? 'pointer' : ''; } S.kick();
+  }, { passive: true });
+  S.canvas.addEventListener('pointerleave', () => { hover = null; S.Lean = [0, 0]; S.place(); S.kick(); });
+  S.canvas.addEventListener('click', (e) => {
+    const c = S.hit(...where(e)), [p, q] = st.pick; st.show = false;
+    st.pick = !c || q || c === p ? (q && c && c !== p && c !== q ? [c] : []) : p ? [p, c] : [c]; S.place(); light(); text();
+  });
+  addEventListener('keydown', () => document.documentElement.classList.add('keys')); addEventListener('pointerdown', () => document.documentElement.classList.remove('keys'), true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && (st.pick.length || st.show)) { st.pick = []; st.show = false; S.place(); light(); text(); } });
+
+  /* the first second: the cards come off the deck, the lights find their places */
+  set(); d1(st.n); d2(st.d);
+  if (!S.still) { S.hand.forEach((c, i) => { Object.assign(c, { x: S.sw * 0.1, y: S.sh * 0.9, z: 60, s: c.S, f: Math.PI, r: 0.5, a: 0, wait: 0.15 + i * 0.07 }); }); for (const r of S.rings.values()) { r.p = 0; r.wait = 1.15 + 0.05 * Math.random() * 14; } S.kick(); }
+  window.table = { st, S, set: (k, v) => { set(k, v); d1(st.n); d2(st.d); }, hand: () => S.hand.map((c) => Array.from(c.g.slice(0, st.d)).join('')) };
+})();
+
+/* ---- why it is so: the same twelve cards, cut into three layers by shape ---- */
+(() => {
+  const S = new Stage($('#w'), $('#slot2')), steps = [...document.querySelectorAll('.step')], ids = record(12), small = matchMedia('(max-width: 860px)');
+  const empty = Array.from({ length: 27 }, (_, i) => i).filter((i) => !ids.includes(i)).map((i) => ({ key: `e${i}`, g: Uint8Array.from({ length: MAXD }, (_, j) => (j === 3 ? 3 : j < 3 ? digits(i)[j] : 0)) }));
+  const all = S.deal([...ids.map((i) => ({ key: i, g: DECK[i].g })), ...empty]), H = all.slice(0, 12), E = all.slice(12);
+  const sets = triples(H, 4).map((t) => t.map((i) => H[i])), across = sets.filter((t) => t[0].g[2] !== t[1].g[2]), line = H.find((c) => c.g[2] === 2), part = new Set(across.flat());
+  let scene = -1; S.hand = H; S.far = 2300;
+  S.place = (snap) => {
+    const flatten = scene < 1, { at, w } = fit(bands(H, S.sw, S.sh, Math.min(S.sh * 0.44, S.sw * 0.46, 230)), sets, [Math.max(12 - S.cx, -S.sw / 2 - 20), -S.sh / 2 - 12, S.w - S.cx - 12, S.sh / 2 + 4]), k = Math.min(S.sw / 7.2, S.sh / 5.5);
+    for (const c of all) {
+      const ghost = c.g[3] === 3, pane = [1, 0, 2][c.g[2]], X = (pane - 1) * 3.5 * k, Y = (c.g[1] - 1) * 1.55 * k, Z = -(c.g[0] - 1) * 1.15 * k;
+      if (flatten && !ghost) { [c.X, c.Y] = at.get(c); c.Z = 0; c.S = w / 2; c.F = 0; } else { c.X = X; c.Y = Y; c.Z = Z; c.S = k / 2; c.F = Math.PI / 2; }
+      if (scene === 4 && c === line) { c.X -= 0.9 * k; c.Y -= 3.05 * k; }
+      c.A = ghost ? (flatten ? 0 : 0.8) : 1; c.L = ghost || scene < 2 ? 1 : scene === 2 ? (c.g[2] === 0 ? 0.42 : 0.06) : scene === 3 ? (part.has(c) ? 1 : 0.07) : c === line ? 0.16 : 0.62;
+      if (c.fresh || snap) { c.fresh = false; for (const q of ['x', 'y', 'z', 's', 'f']) c[q] = c[q.toUpperCase()]; c.a = c.A; }
+    }
+    S.Yaw = flatten ? 0 : -0.84; S.Pitch = flatten ? 0 : -0.20; S.deep = flatten ? Math.min(24, w * 0.16) : 0;
+  };
+  function go(to, snap) {
+    if (to === scene && !snap) return; const fresh = to !== scene; scene = to; S.place(snap); let i = 0;
+    S.thread(sets.map((t) => {
+      const x = across.includes(t), v = [0.62, 0, x ? 0 : 1, x ? 1.5 : 0.10, x ? 0 : 0.55][scene], again = fresh && ((scene === 2 && !x) || (scene === 3 && x));
+      return { a: t[0], b: t[1], c: t[2], v, lift: scene ? 1 : 0, hue: x && scene ? 1 : 0, n: scene ? (x ? [0, 0, 1] : [1, 0, 0]) : undefined, again, wait: again ? 0.5 + i++ * (x ? 0.6 : 0.11) : 0 };
+    }));
+    S.Dim = scene > 1 ? 0.45 : 1; S.glow = scene > 1; clearTimeout(S.rest); S.rest = setTimeout(() => { S.glow = false; }, 20000); S.kick();
+  }
+  let from = null; const film = S.canvas, drag = (e) => { if (from === null) { if (e.pointerType !== 'touch') { S.Lean = [e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5]; S.kick(); } return; } S.Lean = [Math.max(-5, Math.min(5, (e.clientX - from) / 55)), 0]; S.kick(); };
+  film.addEventListener('pointerdown', (e) => { if (scene > 0) { from = e.clientX; film.setPointerCapture(e.pointerId); film.style.cursor = 'grabbing'; } }); film.addEventListener('pointermove', drag);
+  for (const k of ['pointerup', 'pointercancel']) film.addEventListener(k, () => { from = null; S.Lean = [0, 0]; film.style.cursor = ''; S.kick(); });
+  const look = () => { const y = innerHeight * (small.matches ? 0.84 : 0.55); let k = 0; steps.forEach((s, i) => { if (s.getBoundingClientRect().top < y) k = i; }); go(k); };
+  go(0, true); addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); look(); window.layers = { S, go };
+})();
+})();
+</script>
+</body>
+</html>

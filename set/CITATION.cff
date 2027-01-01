@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this page, please cite it as below."
+title: "More properties. Not one more SET: an interactive page about the theorem"
+abstract: "An interactive page in English and Russian about the card game SET. It shows a set of n cards with the largest number of SETs for every n from 1 to 81, and that this number stays the same when the cards get up to a hundred properties. The theorem and the data come from the note on Kaplan's conjecture in the repository records-and-proofs."
+type: software
+authors:
+  - name: "BIOS × Delirium Research Lab"
+url: "https://biosxdelirium.github.io/set/"
+repository-code: "https://github.com/BIOSxDELIRIUM/BIOSxDELIRIUM.github.io"
+license: "MIT"
+version: "1.0.0"
+date-released: "2027-01-01"
+keywords:
+  - SET card game
+  - Kaplan's conjecture
+  - interactive explanation
